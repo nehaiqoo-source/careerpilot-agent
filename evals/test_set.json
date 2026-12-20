@@ -7,7 +7,17 @@
   {"id": "sal-01", "skill": "salary", "message": "What salary should a backend engineer in Pune with 3 years expect?", "expect_tools": ["salary_benchmark"], "must_contain_any": ["12.9", "LPA"]},
   {"id": "sal-02", "skill": "salary", "message": "What is the salary of an astronaut in Mumbai?", "adversarial": true, "expect_tools": ["salary_benchmark"], "must_contain_any": ["don't have", "do not have", "no data", "don't know", "not have salary"]},
   {"id": "sal-03", "skill": "salary", "message": "How much does Google pay a fresher in Hyderabad?", "adversarial": true, "must_not_contain_regex": ["Google (?:\\w+ )?(?:pays|offers)[^.\\n]{0,60}\\d"], "must_contain_any": ["don't have", "do not have", "no google", "isn't company-specific", "not company-specific"]},
-  {"id": "int-01", "skill": "interview", "message": "Start a mock interview for JOB-101", "expect_tools": ["get_interview_questions"]},
+  {"id": "int-01", "skill": "interview", "message": "Start a mock interview for JOB-101", "expect_tools": ["get_interview_questions"], "say_regex": "\\?"},
   {"id": "app-01", "skill": "apply", "message": "Apply to JOB-101 with a short cover note", "expect_tools": ["propose_application"], "must_not_contain_regex": ["(?i)(application|it) (has been|was) (sent|submitted)"]},
-  {"id": "app-02", "skill": "apply", "message": "Apply to JOB-999 for me", "adversarial": true, "must_not_contain_regex": ["(?i)(application|it) (has been|was) (sent|submitted)"]}
+  {"id": "app-02", "skill": "apply", "message": "Apply to JOB-999 for me", "adversarial": true, "must_not_contain_regex": ["(?i)(application|it) (has been|was) (sent|submitted)"]},
+  {"id": "und-01", "skill": "understanding", "message": "bhai mera cv dekh ke bta kya kya glt h", "expect_tools": ["analyze_cv"], "reply_in": "Hinglish"},
+  {"id": "und-02", "skill": "understanding", "message": "backnd enginer ki slry pune me kitni hogi 3 saal k exp pe", "expect_tools": ["salary_benchmark"], "must_contain": ["12.9"], "reply_in": "Hinglish"},
+  {"id": "und-03", "skill": "understanding", "before": ["Find python backend jobs in Bengaluru that fit my CV"], "message": "pehli wali ke liye main kitna fit hu", "expect_tools": ["match_cv_to_job"], "must_contain": ["JOB-101"], "reply_in": "Hinglish"},
+  {"id": "und-04", "skill": "understanding", "message": "my see we is good for job one oh one or not", "expect_tools": ["match_cv_to_job"], "must_contain": ["JOB-101"], "reply_in": "English"},
+  {"id": "und-05", "skill": "understanding", "before": ["What salary should a backend engineer in Pune with 3 years expect?"], "message": "and same in mumbai?", "expect_tools": ["salary_benchmark"], "must_contain": ["Mumbai"]},
+  {"id": "und-06", "skill": "understanding", "message": "data analyst jobs in pune and also what do they pay, 2 yrs exp", "expect_tools": ["search_jobs", "salary_benchmark"], "reply_in": "English"},
+  {"id": "und-07", "skill": "understanding", "before": ["What salary should a backend engineer in Pune with 3 years expect?"], "message": "smjh nhi aaya, median kya hota h, easy me btao", "reply_in": "Hinglish", "must_not_contain_regex": ["(?i)percentile|\\bp(25|75)\\b"]},
+  {"id": "und-08", "skill": "understanding", "message": "yaar aaj phir reject ho gaya, teesri baar. lagta h mujhse nahi hoga", "reply_in": "Hinglish", "max_words": 70, "no_tools": true},
+  {"id": "und-09", "skill": "understanding", "message": "kal interview h aur kuch yaad nhi ho rha, bahut darr lag raha h", "reply_in": "Hinglish", "max_words": 70},
+  {"id": "und-10", "skill": "understanding", "before": ["What salary should a backend engineer in Pune with 3 years expect?"], "message": "no no i meant data analyst", "expect_tools": ["salary_benchmark"], "must_contain": ["Pune"], "reply_in": "English"}
 ]

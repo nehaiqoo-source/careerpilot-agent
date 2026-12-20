@@ -1,0 +1,60 @@
+/* Asha, alive: styles for asha-live.js. Loads after styles.css. */
+.x-live .asha-svg { overflow: visible; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.x-live .x-lean { cursor: grab; }
+.x-live.x-grab, .x-live.x-grab .x-lean { cursor: grabbing; }
+.x-live .x-fx { pointer-events: none; }
+
+/* one expression at a time: hers replaces the state's face, never adds to it */
+.asha.x-on :is(.e-open, .e-shut, .a-brows) { display: none; }
+.asha.x-on:not(.x-talk) .m { display: none; }
+
+/* the script moves the eyes and times the blinks */
+.asha.x-live .a-iris { transition: none; }
+.asha.x-live .e-open { animation: none; }
+.asha .x-eyes { transform-box: fill-box; transform-origin: center; }
+.asha.x-blink :is(.e-open, .x-eyes) { animation: x-blink .18s ease-in-out; }
+.asha[data-face]:is([data-face="doze"], [data-face="yawn"], [data-face="dizzy"]) .x-eyes { animation: none; }
+@keyframes x-blink { 50% { transform: scaleY(.08); } }
+
+/* the script leans the body; loose parts hang from these points */
+.x-live .a-upper { transform-origin: 210px 418px; animation: x-breathe 5.4s ease-in-out infinite; }
+.x-live .pose { transform-origin: 210px 272px; }
+.x-live .a-tail { transform-origin: 214px 262px; }
+.x-live .a-jhumka { transform-origin: 158px 184px; }
+.x-live .x-ghost { pointer-events: none; }
+@keyframes x-breathe { 0%, 100% { transform: none; } 30% { transform: translateY(2.6px) rotate(.25deg); } 55% { transform: translateY(0) rotate(0deg); } 80% { transform: translateY(2.6px) rotate(-.25deg); } }
+
+.x-hair stop { transition: stop-color .4s; }
+.x-tuft { transition: fill .4s; }
+.x-saying .asha-line:not(.x-say) { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%); border: 0; }
+.x-say[hidden] { display: none; }
+
+/* no cheerful waving over bad news */
+.asha:is([data-face="sad"], [data-face="caring"], [data-face="support"]) .wave { animation: none; }
+
+.x-fx g, .x-mouth g, .x-drip { transform-box: fill-box; transform-origin: center; }
+.x-pop { animation: x-pop .35s cubic-bezier(.3, 1.6, .5, 1); }
+.x-float { animation: x-float 1.6s ease-in-out infinite; }
+.x-mouth .x-yawn { transform-origin: 50% 30%; animation: x-yawn 2.4s ease-in-out both; }
+[data-face="itch"] .x-mouth .x-yawn { animation: x-itch .75s ease-in both; }
+.x-tremble { animation: x-tremble .16s linear infinite alternate; }
+.x-drip { animation: x-drip 1.5s ease-in infinite; }
+.x-fx .x-note { opacity: 0; animation: x-note 2.4s linear infinite; }
+.x-fx .x-late, .x-late { animation-delay: .7s; } .x-fx .x-later { animation-delay: 1.4s; }
+.x-fx .x-snore { transform-origin: 30% 10%; animation: x-snore 2.6s ease-in-out infinite; }
+.x-fx .x-gum { transform-origin: 50% 0; animation: x-gum 2.7s cubic-bezier(.3, .6, .5, 1) both; }
+.x-fx .x-wings { transform-origin: 50% 100%; animation: x-wings .07s linear infinite alternate; }
+.x-fx .x-orbit > g { animation: x-orbit 1.8s linear infinite; }
+@keyframes x-pop { from { opacity: 0; transform: scale(.5); } }
+@keyframes x-float { 50% { transform: translateY(-9px); } }
+@keyframes x-yawn { 0%, 100% { transform: scale(.35, .2); } 30%, 75% { transform: none; } }
+@keyframes x-itch { from { transform: scale(.4, .25); } to { transform: scale(.75, .7); } }
+@keyframes x-tremble { to { transform: translateX(1.6px); } }
+@keyframes x-drip { 0% { opacity: 0; transform: translateY(-9px) scale(.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(26px); } }
+@keyframes x-note { 0% { opacity: 0; transform: translate(-8px, 12px) scale(.7); } 25%, 70% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -20px); } }
+@keyframes x-snore { 0%, 100% { transform: scale(.25); } 50% { transform: none; } }
+@keyframes x-gum { from { transform: scale(.12); } }
+@keyframes x-wings { to { transform: scaleX(.55); } }
+@keyframes x-orbit { 0% { transform: translate(0, 12px) scale(1.1); } 25% { transform: translate(88px, 0) scale(.9); } 50% { transform: translate(0, -12px) scale(.7); } 75% { transform: translate(-88px, 0) scale(.9); } 100% { transform: translate(0, 12px) scale(1.1); } }
+/* with less motion, the expressions still change but nothing moves */
+@media (prefers-reduced-motion: reduce) { .x-fx .x-note { opacity: 1; } .x-live .x-lean { cursor: pointer; } }

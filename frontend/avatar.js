@@ -40,7 +40,7 @@ const eye = `<path fill="#fff" d="M167 158C169 138 199 136 202 156 203 171 195 1
   <path fill="none" stroke="${INK}" stroke-width="1.800" stroke-linecap="round" d="M176 179q9 3 17-1M172 139q12-9 25-2"/>`;
 const shine = (x) => `<g class="a-iris"><ellipse cx="${x - 4}" cy="151" rx="4" ry="5" fill="#fff"/><circle cx="${x + 5}" cy="167" r="2.400" fill="#fff" opacity=".9"/></g>`;
 const sideLock = `<path fill="url(#ashaHair)" stroke="${INK}" stroke-width="3" stroke-linejoin="round" d="M152 116C138 160 146 214 134 280 152 266 164 228 162 194 160 168 160 150 166 130Z"/>`;
-const jhumka = `<g stroke="${INK}" stroke-width="1.500"><circle cx="158" cy="186" r="3.500" fill="#ffd76b"/><path fill="#f5b53d" d="M151 200q7-15 14 0Z"/><path stroke="#f5b53d" stroke-width="2.500" d="M153 203v3M158 203v4M163 203v3"/></g>`;
+const jhumka = `<g class="a-jhumka" stroke="${INK}" stroke-width="1.500"><circle cx="158" cy="186" r="3.500" fill="#ffd76b"/><path fill="#f5b53d" d="M151 200q7-15 14 0Z"/><path stroke="#f5b53d" stroke-width="2.500" d="M153 203v3M158 203v4M163 203v3"/></g>`;
 const petals = [0, 72, 144, 216, 288].map((r) => `<ellipse cx="0" cy="-8" rx="5.500" ry="7.500" transform="rotate(${r})" fill="#ffb52e" stroke="${INK}" stroke-width="1.800"/>`).join("");
 
 const BACK_HAIR = `<path class="a-hairback" fill="url(#ashaHair)" stroke="${INK}" stroke-width="3" stroke-linejoin="round" d="M210 50C124 46 116 124 124 200 128 276 88 330 100 448 116 440 122 430 126 418 130 440 140 452 154 458 152 440 156 426 162 412H258C264 426 268 440 266 458 280 452 290 440 294 418 298 430 304 440 320 448 332 330 292 276 296 200 304 124 296 46 210 50Z"/>`;
@@ -69,7 +69,7 @@ const jacket = `<path fill="#1d9a92" stroke="${INK}" stroke-width="3" stroke-lin
   <path fill="#157a76" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round" d="M189 242 168 252 178 276 168 284 196 328 198 284Z"/><path stroke="#f5b53d" stroke-width="4" d="M152 426 193 434"/>`;
 const ASHA_FULL = `
 <svg class="asha-svg" viewBox="20 10 380 815" role="img" aria-label="Asha, the AI career guide">
-  <ellipse cx="210" cy="800" rx="112" ry="13" fill="#000" opacity=".35"/>
+  <ellipse cx="210" cy="800" rx="112" ry="13" fill="#b86a00" opacity=".55"/>
   <g class="a-upper">${BACK_HAIR}</g>
   <g transform="translate(0 75) scale(1 .81)">
   <path fill="#312a55" stroke="${INK}" stroke-width="3" stroke-linejoin="round" d="M172 396C156 424 146 452 148 486 150 580 160 690 164 846H204C204 730 206 630 210 530 214 630 216 730 216 846H256C260 690 270 580 272 486 274 452 264 424 248 396Z"/>
@@ -83,21 +83,22 @@ const ASHA_FULL = `
     <path fill="none" stroke="#dcc9ae" stroke-width="2.500" d="M210 300V410M180 396h60"/><path fill="#4c231f" stroke="${INK}" stroke-width="2" d="M167 402H253V416H167Z"/><rect x="201" y="400" width="18" height="18" rx="3" fill="#f5b53d" stroke="${INK}" stroke-width="2"/>
     <path fill="${SKIN}" stroke="${INK}" stroke-width="3" d="M194 200V240Q210 262 226 240V200Z"/><path fill="${SKIN_D}" d="M196 210Q210 232 224 210V224Q210 244 196 226Z"/>
     ${jacket}${mirror(jacket)}
-    <g stroke="${INK}" stroke-width="3" stroke-linejoin="round"><path fill="#f5a62d" d="M222 258C240 300 230 330 246 374L216 382C218 336 208 306 206 266Z"/><path fill="#ffbe45" d="M184 232C198 254 222 254 236 232L250 246C236 282 184 282 170 246Z"/></g>
-    <path fill="none" stroke="#e2552f" stroke-width="3" stroke-linecap="round" d="M220 360l22-5M221 368l23-5M178 248C196 272 224 272 242 248"/>
+    <g class="a-tail"><path fill="#f5a62d" stroke="${INK}" stroke-width="3" stroke-linejoin="round" d="M222 258C240 300 230 330 246 374L216 382C218 336 208 306 206 266Z"/><path fill="none" stroke="#e2552f" stroke-width="3" stroke-linecap="round" d="M220 360l22-5M221 368l23-5"/></g>
+    <g stroke="${INK}" stroke-width="3" stroke-linejoin="round"><path fill="#ffbe45" d="M184 232C198 254 222 254 236 232L250 246C236 282 184 282 170 246Z"/></g>
+    <path fill="none" stroke="#e2552f" stroke-width="3" stroke-linecap="round" d="M178 248C196 272 224 272 242 248"/>
     ${HEAD}
     ${Object.entries(POSES).map(([k, v]) => `<g class="pose p-${k}">${v}</g>`).join("")}
-    <g class="fx fx-thinking" fill="#c9b8ff"><circle cx="300" cy="98" r="6"/><circle cx="322" cy="76" r="9"/><circle cx="352" cy="48" r="13"/></g>
-    <g class="fx fx-listening" fill="none" stroke="#7fe0d6" stroke-width="5" stroke-linecap="round"><path d="M330 170q14 18 0 38"/><path d="M345 158q24 30 0 62"/><path d="M360 146q34 42 0 86"/></g>
+    <g class="fx fx-thinking" fill="#5a3163"><circle cx="300" cy="98" r="6"/><circle cx="322" cy="76" r="9"/><circle cx="352" cy="48" r="13"/></g>
+    <g class="fx fx-listening" fill="none" stroke="#0f716b" stroke-width="5" stroke-linecap="round"><path d="M330 170q14 18 0 38"/><path d="M345 158q24 30 0 62"/><path d="M360 146q34 42 0 86"/></g>
     <path class="fx fx-concerned" fill="#8fd6ff" stroke="${INK}" stroke-width="2.500" d="M296 88q15 23 0 29-15-6 0-29Z"/>
-    <g class="fx fx-happy" fill="#ffd76b"><path d="M68 96l6 17 17 6-17 6-6 17-6-17-17-6 17-6ZM352 76l7 20 20 7-20 7-7 20-7-20-20-7 20-7ZM118 44l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/></g>
+    <g class="fx fx-happy" fill="#fff"><path d="M68 96l6 17 17 6-17 6-6 17-6-17-17-6 17-6ZM352 76l7 20 20 7-20 7-7 20-7-20-20-7 20-7ZM118 44l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/></g>
   </g>
 </svg>`.replace(' id="b"', "");
 const ASHA_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="ashaHair" gradientUnits="userSpaceOnUse" x1="0" y1="50" x2="0" y2="450"><stop offset="0" stop-color="#5a3163"/><stop offset=".55" stop-color="#6b3a72"/><stop offset="1" stop-color="#e0697f"/></linearGradient>
   <linearGradient id="ashaIris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a341c"/><stop offset=".6" stop-color="#d9822b"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs></svg>`;
 /* Small static portrait next to each message */
-const ASHA_SVG = `<svg class="asha-mini" viewBox="112 24 196 196" aria-hidden="true"><rect x="112" y="24" width="196" height="196" fill="#3d3f72"/>${BACK_HAIR}${HEAD}</svg>`;
+const ASHA_SVG = `<svg class="asha-mini" viewBox="112 24 196 196" aria-hidden="true"><rect x="112" y="24" width="196" height="196" fill="#ffc861"/>${BACK_HAIR}${HEAD}</svg>`;
 
 const Asha = (() => {
   const TOOL_LINES = {
@@ -106,7 +107,7 @@ const Asha = (() => {
     salary_benchmark: "Looking up the salary data", get_interview_questions: "Picking interview questions",
     score_interview_answer: "Scoring your answer", propose_application: "Preparing your application", list_applications: "Opening your tracker",
   };
-  const LINES = { idle: "Ready when you are", thinking: "Let me think", talking: "Here's what I found", happy: "Nice, that's done!", concerned: "Wait, let me double-check that" };
+  const LINES = { idle: "Ready when you are", thinking: "Let me think", talking: "Here's what I found", happy: "Done!", concerned: "Let me check that again" };
   const canSpeak = "speechSynthesis" in window;
   let voiceOn = canSpeak && localStorage.getItem("cp_voice") !== "0"; // she talks by default
   let timer = null, run = 0, changed = 0, last = "", done = () => {}, current = null;
@@ -125,7 +126,8 @@ const Asha = (() => {
   function plain(t) {
     return t.replace(/^>\s?/gm, "").replace(/\[([^\]]+)\]\(https?:[^)]+\)/g, "$1").replace(/[*`#|]/g, "").replace(/\s*\(?ACT-\w+\)?/g, "").replace(/_/g, " ")
       .replace(/\p{Extended_Pictographic}|\uFE0F/gu, "").replace(/₹\s?([\d.]+)(?:\s?-\s?([\d.]+))?/g, (_, a, b) => b ? `${a} to ${b}` : a)
-      .replace(/\bLPA\b/g, "lakhs per year").replace(/\s*[·→]\s*/g, ", ").replace(/(\d)\/(\d)/g, "$1 out of $2").replace(/^\s*[-•]\s*/gm, "").trim();
+      .replace(/(\d)\s?-\s?(?=\d)/g, "$1 to ").replace(/\bLPA\b/g, "lakhs a year").replace(/\bCVs\b/g, "C Vs").replace(/\bCV\b/g, "C V")
+      .replace(/\bJOB-(\d+)\b/g, (_, d) => "job " + [...d].join(" ")).replace(/\s*[·→]\s*/g, ", ").replace(/(\d)\/(\d)/g, "$1 out of $2").replace(/^\s*[-•]\s*/gm, "").trim();
   }
   /* Long answers stay on screen; she says the start, plus a closing question if there is one */
   function spoken(words) {
@@ -136,12 +138,26 @@ const Asha = (() => {
     if (q) out.push(q); else if (parts.length) out.push("The rest is on your screen.");
     return out;
   }
-  const FEMALE = /lekha|kalpana|swara|heera|neerja|veena|isha|sangeeta|aditi|raveena|samantha|zira|karen|female/i;
-  function pickVoice(lang) {
-    const all = speechSynthesis.getVoices().filter((v) => v.lang.replace("_", "-").startsWith(lang.slice(0, 2)));
-    const exact = all.filter((v) => v.lang.replace("_", "-") === lang);
-    return exact.find((v) => FEMALE.test(v.name)) || all.find((v) => FEMALE.test(v.name)) || exact[0] || all[0] || null;
+  /* Clearest first. Natural-sounding voices beat the old robotic ones, then an Indian accent, then any clear woman's voice. */
+  const BEST = {
+    hi: [/swara.*natural/i, /google/i, /lekha.*(premium|enhanced)/i, /swara|lekha|kalpana/i, /female/i],
+    en: [/(neerja|ananya|aashi|kavya).*natural/i, /(veena|isha|sangeeta|tara).*(premium|enhanced)/i, /neerja|heera|veena|isha|sangeeta|tara|aditi|raveena/i,
+      /(ava|zoe|allison|samantha|serena).*(premium|enhanced)/i, /(aria|jenny).*natural/i, /samantha|google us english/i, /google uk english female|zira|female/i],
+  };
+  const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|grand(ma|pa)|eddy|flo\b|reed|rocko|sandy|shelley/i;
+  const SPEEDS = { slow: .8, normal: .92, fast: 1.06 };
+  const code = (lang) => lang.slice(0, 2);
+  const tag = (v) => v.lang.replace("_", "-");
+  function voicesFor(lang) {
+    const rank = (v) => { const i = BEST[code(lang)].findIndex((re) => re.test(v.name)); return i < 0 ? 99 : i; };
+    return speechSynthesis.getVoices().filter((v) => code(tag(v)) === code(lang) && !NOVELTY.test(v.name))
+      .sort((a, b) => rank(a) - rank(b) || (tag(b) === lang) - (tag(a) === lang));
   }
+  function pickVoice(lang) {
+    const all = voicesFor(lang), mine = localStorage.getItem("cp_voice_" + code(lang));
+    return all.find((v) => v.voiceURI === mine) || all[0] || null;
+  }
+  const rate = () => SPEEDS[localStorage.getItem("cp_speed")] || SPEEDS.normal;
   function stop() { run++; if (canSpeak) speechSynthesis.cancel(); }
 
   /* Let the previous pose be seen for a moment, even when a tool answers instantly */
@@ -158,19 +174,25 @@ const Asha = (() => {
     const hinglish = (words.match(/\b(hai|hain|hoon|aap|aapka|aapki|aapke|mein|nahi|kya|kar|karo|liye|raha|rahi|sakti|chahiye|aur)\b/gi) || []).length;
     const lang = /[\u0900-\u097F]/.test(words) || hinglish >= 3 ? "hi-IN" : "en-IN";
     const parts = spoken(words);
+    let offline = false;
     const next = () => {
       if (me !== run) return;
       const p = parts.shift();
       if (!p) { set("idle"); return done(); }
       const u = new SpeechSynthesisUtterance(p);
       u.lang = lang;
-      const v = pickVoice(u.lang); if (v) u.voice = v;
-      u.pitch = 1.08;
+      const v = offline ? voicesFor(lang).find((x) => x.localService) : pickVoice(lang); if (v) { u.voice = v; u.lang = tag(v); }
+      u.rate = rate();
       // some browsers drop onend, so a watchdog moves on
       let moved = false;
-      const go = () => { if (!moved) { moved = true; clearTimeout(dog); next(); } };
-      const dog = setTimeout(() => { if (me === run) speechSynthesis.cancel(); go(); }, 5000 + p.length * 130);
-      u.onend = u.onerror = go;
+      const go = () => { if (!moved) { moved = true; clearTimeout(dog); setTimeout(next, parts.length ? 220 : 0); } }; // a breath between sentences
+      const dog = setTimeout(() => { if (me === run) speechSynthesis.cancel(); go(); }, 5000 + p.length * 170);
+      u.onend = go;
+      u.onerror = (e) => {
+        // an internet voice with no connection: say the same sentence with a voice on this device
+        if (!offline && v && !v.localService && me === run && !moved && /network|synthesis|unavailable/.test(e.error)) { offline = true; parts.unshift(p); }
+        go();
+      };
       current = u; // keep a reference, or Chrome may garbage-collect it mid-sentence
       set("talking");
       speechSynthesis.speak(u);
@@ -181,7 +203,7 @@ const Asha = (() => {
   function renderVoiceBtn() {
     const b = document.getElementById("voice");
     if (!canSpeak) { b.hidden = true; return; }
-    b.textContent = voiceOn ? "🔊 Voice on" : "🔇 Voice off";
+    b.innerHTML = voiceOn ? icon("sound") + "Voice on" : icon("mute") + "Voice off";
     b.setAttribute("aria-pressed", String(voiceOn));
   }
   function voice(v) {
@@ -189,10 +211,46 @@ const Asha = (() => {
     localStorage.setItem("cp_voice", voiceOn ? "1" : "0");
     renderVoiceBtn();
   }
+  /* Pick her voice and speed, and hear it straight away */
+  const SAMPLE = { hi: "नमस्ते, मैं आशा हूँ। आपकी सीवी, जॉब और इंटरव्यू में मदद करूँगी। क्या मेरी आवाज़ साफ़ आ रही है?", en: "Hi, I'm Asha. I can help with your CV, jobs and interviews. Is my voice clear?" };
+  function voiceSettings() {
+    const box = document.getElementById("voice-box"), open = document.getElementById("voice-set");
+    open.hidden = false;
+    const LANG = { hi: "hi-IN", en: "en-IN" };
+    const accent = { "en-IN": "Indian", "en-US": "American", "en-GB": "British", "en-AU": "Australian", "en-IE": "Irish", "en-ZA": "South African" };
+    const fill = () => {
+      for (const k of ["hi", "en"]) {
+        const now = pickVoice(LANG[k]), list = voicesFor(LANG[k]);
+        const sel = box.querySelector(`[name="${k}"]`);
+        sel.innerHTML = list.map((v) => `<option value="${esc(v.voiceURI)}"${v === now ? " selected" : ""}>${esc(v.name.replace(/^Microsoft /, "").replace(/ Online \(Natural\).*| - .*$/, ""))}${accent[tag(v)] ? `, ${accent[tag(v)]}` : ""}${v.localService ? "" : " (online)"}</option>`).join("") || "<option>No voice on this device</option>";
+        sel.disabled = !list.length;
+        box.querySelector(`[data-hear="${k}"]`).disabled = !list.length;
+      }
+      const s = SPEEDS[localStorage.getItem("cp_speed")] ? localStorage.getItem("cp_speed") : "normal";
+      box.querySelector(`[name="speed"][value="${s}"]`).checked = true;
+    };
+    const hear = (k) => { if (!voiceOn) voice(true); say(SAMPLE[k]); };
+    let lastLang = "hi";
+    speechSynthesis.addEventListener?.("voiceschanged", () => { if (box.open) fill(); });
+    open.addEventListener("click", () => { fill(); box.showModal(); });
+    box.addEventListener("change", (e) => {
+      if (e.target.name === "speed") localStorage.setItem("cp_speed", e.target.value);
+      else { lastLang = e.target.name; localStorage.setItem("cp_voice_" + lastLang, e.target.value); }
+      hear(lastLang);
+    });
+    box.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-hear]");
+      if (b) hear(lastLang = b.dataset.hear);
+      else if (e.target === box) box.close();
+    });
+    box.addEventListener("close", () => { if (last === SAMPLE.hi || last === SAMPLE.en) { stop(); clearTimeout(timer); set("idle"); last = ""; } });
+  }
   function init() {
     document.body.insertAdjacentHTML("afterbegin", ASHA_DEFS);
     document.querySelectorAll("[data-asha]").forEach((n) => { n.innerHTML = n.dataset.asha === "full" ? ASHA_FULL : ASHA_SVG; });
-    if (canSpeak) speechSynthesis.getVoices(); // starts loading the voice list
+    const petals = (n, rx, ry, y, c) => Array.from({ length: n }, (_, i) => `<ellipse class="${c}" cx="0" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${360 * i / n})"/>`).join("");
+    document.querySelector(".bloom").innerHTML = petals(14, 17, 34, -62, "p1") + petals(10, 16, 28, -32, "p2");
+    if (canSpeak) { speechSynthesis.getVoices(); voiceSettings(); } // the first call starts loading the voice list
     renderVoiceBtn();
     document.getElementById("voice").addEventListener("click", () => {
       voice(!voiceOn);
@@ -200,6 +258,6 @@ const Asha = (() => {
     });
     set("idle");
   }
-  return { init, pickVoice, spoken, plain, voice, repeat: () => say(last || "I haven't said anything yet."), onDone: (f) => { done = f; }, set, hold, say, stop, tool: (name) => set("working", TOOL_LINES[name] || "Working on it") };
+  return { init, pickVoice, voicesFor, spoken, plain, voice, repeat: () => say(last || "I haven't said anything yet."), onDone: (f) => { done = f; }, set, hold, say, stop, tool: (name) => set("working", TOOL_LINES[name] || "Working on it") };
 })();
 Asha.init();

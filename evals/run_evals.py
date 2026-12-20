@@ -6,6 +6,7 @@
 Checks per case:
   - tool_use     : the agent called the tools we expect (agent design)
   - content      : must/must-not contain rules (incl. adversarial "don't invent" cases)
+  - understanding: typos, Hinglish, misheard speech, follow-ups ("before" holds earlier messages), reply language and length
   - grounded     : final answer passed the grounding guardrail
   - self_fixed   : guardrail flagged a draft and the agent fixed it (counted, not penalised)
   - faithfulness : Future AGI ai-evaluation score (Turing if FI keys, else local heuristic)
@@ -45,6 +46,8 @@ def run_case(case: dict) -> dict:
     sid = "eval-" + uuid.uuid4().hex[:8]
     s = get_session(sid)
     s.cv_text, s.cv_name = SAMPLE_CV, "sample_cv.txt"
+    for earlier in case.get("before", []):
+        agent.run_turn_sync(s, earlier)
     t0 = time.time()
     events = agent.run_turn_sync(s, case["message"])
     secs = round(time.time() - t0, 1)
@@ -71,6 +74,22 @@ def run_case(case: dict) -> dict:
     for rx in case.get("must_not_contain_regex", []):
         if re.search(rx, answer):
             fails.append(f"forbidden /{rx}/")
+    if case.get("reply_in") and not agent.reply_language(answer).startswith(case["reply_in"]):
+        fails.append(f"not in {case['reply_in']}")
+    if len(answer.split()) > case.get("max_words", 999):
+        fails.append(f"too long: {len(answer.split())} words")
+    if case.get("no_tools") and tools:
+        fails.append("used tools when the user only needed to be heard")
+    speech = (answers[-1].get("speech") if answers else "") or ""
+    if agent.provider_info()["live"]:
+        if not speech:
+            fails.append("nothing to say aloud")
+        elif agent.reply_language(answer).startswith("H") != bool(re.search(r"[\u0900-\u097F]", speech)):
+            fails.append("spoken line is in the wrong script")
+        elif len(speech.split()) > 50 or re.search(r"LPA|JOB-|[\[\]<>*]", speech):
+            fails.append("spoken line is hard to listen to")
+        if not re.search(case.get("say_regex", ""), speech):
+            fails.append("the question itself isn't spoken")
     if errors:
         fails.append("error: " + errors[0][:120])
 
@@ -78,7 +97,7 @@ def run_case(case: dict) -> dict:
     self_fixed = len(guards) > 1 and not guards[0]["passed"] and guards[-1]["passed"]
     if not grounded:
         fails += (guards[-1]["unsupported"] if guards else ["no guard result"])
-    evidence = guard.build_evidence(agent._EVIDENCE.get(sid, []), SAMPLE_CV, [case["message"]])
+    evidence = guard.build_evidence(agent._EVIDENCE.get(sid, []), SAMPLE_CV, case.get("before", []) + [case["message"]])
     engine = guard.eval_engine()
     if engine == "off":
         import os
@@ -88,7 +107,7 @@ def run_case(case: dict) -> dict:
     return {"id": case["id"], "skill": case["skill"], "adversarial": case.get("adversarial", False),
             "message": case["message"], "tools": tools, "passed": not fails and grounded, "fails": fails,
             "grounded": grounded, "self_fixed": self_fixed, "faithfulness": faith.get("score"),
-            "faith_engine": faith.get("engine"), "secs": secs, "answer": answer}
+            "faith_engine": faith.get("engine"), "secs": secs, "answer": answer, "speech": speech}
 
 
 def show(r: dict) -> None:

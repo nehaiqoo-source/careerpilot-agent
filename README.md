@@ -18,6 +18,14 @@ CareerPilot is **one agent** that handles all of it and **shows its evidence for
 
 The agent has a face and a voice. **Asha** is an AI career guide, drawn as an original full-body anime-style SVG (`frontend/avatar.js`). Her pose and expression follow what the agent is really doing: thinking, using a tool, answering, or concerned when the guardrail rejects a draft. Press **Talk to Asha** for a hands-free conversation: she listens, answers aloud, then listens again (`frontend/voice.js`, English, Hinglish or Hindi). Voice input uses the browser's speech recognition, so use Chrome, Edge or Safari; in Chrome the audio is processed by Google's speech service. Applications still need a click: a misheard word can never send one. Her persona is in the system prompt; she always says she is an AI, and her personality never overrides the grounding rules.
 
+Her face also reacts to the chat (`frontend/asha-live.js`): starry eyes for a strong match, a supportive look after a weak interview answer, a sad one when you say you were rejected. Fixed rules choose the reaction from the tool results first and your words second, in English, Hinglish and Hindi, with no extra model call. After bad news she stops joking. Her eyes move first, then her head turns and her shoulders follow, while her hair, earrings and scarf swing a little behind. She nods while she listens and looks toward the chat when it scrolls. With reduced motion switched on, only her expressions change. You can also tap her face or pull her cheek; that is only for fun, and it never interrupts her while she listens, thinks or speaks. `node evals/reactions.test.cjs` runs the 105 phrases used to test the rules.
+
+Each answer comes with a short line made for listening: one to three easy sentences with the main point, while the details stay on screen. For Hinglish that line is written in Devanagari, so a Hindi voice says it properly. The fact check covers the spoken line too. If it fails, she reads the checked answer. The slider icon next to **Voice on** lets you pick her Hindi and English voice and her speed, and hear each one. Voices marked online (the Hindi default in Chrome is one) sound more natural, but the browser sends the words she speaks to Google or Microsoft. Pick a voice without that mark to keep speech on your device. `node evals/voice.test.cjs` tests the voice choice, the words speech recognition often gets wrong ("see we" for CV) and how numbers are read out.
+
+### Answers you can see
+
+Match scores, salary ranges, job lists, CV scores and interview marks are drawn as cards under the answer (`frontend/ui.js`). Each card is built from the tool result, so the model's text can't change a number on it. The fonts are Chillax and Ranade from [Fontshare](https://www.fontshare.com), loaded from its API; offline, the page uses system fonts.
+
 ## Quick start (2 minutes)
 
 ```bash
@@ -52,16 +60,20 @@ FI_API_KEY=...
 FI_SECRET_KEY=...
 ```
 
-With no key, the app runs in **offline demo mode**: a rule-based planner calls the same tools and guardrails, so you can try the UI end to end. The badges at the top of **Agent details** show which mode is on. Attach a CV with 📎 in the chat (PDF or TXT; drag and drop or pasting the text also works).
+With no key, the app runs in **offline demo mode**: a rule-based planner calls the same tools and guardrails, so you can try the UI end to end. Open **See her steps** and look under "Running on" to see which mode is on. Attach a CV with 📎 in the chat (PDF or TXT; drag and drop or pasting the text also works).
 
 ## What the evals changed
 
-Running the 11-case set on the real model (DeepSeek V4.1 Flash) found problems the offline planner never showed:
+Running the test set on the real model (DeepSeek V4.1 Flash) found problems the offline planner never showed:
 
 - **Guardrail bug:** `40,000 orders` in the CV was read as `40`, so a correct CV review was marked unverified (case `cv-01`). Numbers with thousands separators, including Indian style `1,20,000`, are now one number.
 - **Missing job id:** some match answers left out the job id (case `jobs-02`). A prompt rule alone didn't fix it, so the match tool now returns the job's name with its id. The case then passed 8 out of 8 repeats.
 - **Half-true answers passed:** a test answer with one correct salary and one invented Google offer scored 0.5 on Future AGI's `context_adherence`, and 0.5 counted as a pass. The app now needs at least 0.8 to show a pass.
 - **A wrong test:** `sal-03` failed an honest "I can't tell you what Google pays". It now fails only on an actual Google figure, or if the agent doesn't say it lacks the data.
+- **Advice the data doesn't support:** asked about pay in Pune (case `sal-01`), the agent added that "anything above 15 needs a strong CV". The number check missed it because 15 appears in a job listing, but Future AGI scored the answer 0.5. The prompt now rules out cut-offs of its own.
+- **CV faults in answer to bad news:** told about a third rejection, the agent listed weak CV lines (case `und-08`). It now answers the feeling first, then offers one small step.
+
+Ten of the 21 cases check understanding: typos, chat Hinglish, misheard speech, follow-ups like "and same in mumbai?", two requests in one message, corrections and mood.
 
 Model answers vary between runs, so repeat the evals before relying on one score.
 
@@ -96,7 +108,7 @@ CareerPilot separates **facts** from **writing**. Every fact (jobs, companies, s
 | Bonus requirement | Where |
 |---|---|
 | Trace of one full run, step by step | `backend/tracing.py`: traceAI auto-instruments the Anthropic/OpenAI SDK; manual spans for `AGENT` turn → `TOOL` calls → `GUARDRAIL` → `EVALUATOR`. Open app.futureagi.com → Observe → project `careerpilot-agent`. The trace id is also shown in the UI trace panel. |
-| Evals on a small test set, with scores | `evals/test_set.json` (11 cases, 4 adversarial) + `evals/run_evals.py` → `evals/results/latest.md` |
+| Evals on a small test set, with scores | `evals/test_set.json` (21 cases: 4 adversarial, 10 on understanding) + `evals/run_evals.py` → `evals/results/latest.md` |
 | One thing fixed because a trace/eval showed it was wrong | See *Fix log* below |
 
 ```bash
@@ -117,8 +129,8 @@ Eval engine (`FI_EVAL_ENGINE`): `auto` uses Future AGI hosted evals (Turing) whe
 ```
 backend/   app.py (API) · agent.py (loop) · tools.py · guard.py · memory.py · tracing.py
 backend/data/  jobs.json · salaries.json · interview_bank.json · sample_cv.txt
-frontend/  index.html · avatar.js (Asha) · voice.js · app.js · styles.css   (no build step)
-evals/     test_set.json · run_evals.py · results/
+frontend/  index.html · avatar.js (Asha) · asha-live.js (her reactions) · ui.js (cards) · voice.js · app.js · styles.css   (no build step)
+evals/     test_set.json · run_evals.py · reactions.test.cjs · voice.test.cjs · results/
 docs/      DEMO_SCRIPT.md
 ```
 

@@ -42,14 +42,14 @@ function md(src) {
 async function loadStatus() {
   const st = await (await fetch("/api/status")).json();
   const llm = $("#b-llm");
-  llm.textContent = st.llm.live ? `LLM: ${st.llm.provider} · ${st.llm.model}` : "LLM: offline demo (add API key)";
+  llm.textContent = st.llm.live ? `${st.llm.model}, through ${st.llm.provider}` : "No AI key, set answers only";
   llm.className = "badge " + (st.llm.live ? "on" : "off");
   const tr = $("#b-trace");
-  tr.textContent = st.tracing.enabled ? `Future AGI tracing: ${st.tracing.project}` : "Future AGI tracing: off";
+  tr.textContent = st.tracing.enabled ? `Future AGI traces: ${st.tracing.project}` : "Future AGI traces are off";
   tr.className = "badge " + (st.tracing.enabled ? "on" : "off");
   tr.title = st.tracing.reason || "";
   const ev = $("#b-eval");
-  ev.textContent = st.evals.engine === "off" ? "Evals: guardrail only" : `Evals: Future AGI (${st.evals.engine})`;
+  ev.textContent = st.evals.engine === "off" ? "Future AGI scores are off" : `Future AGI scores (${st.evals.engine})`;
   ev.className = "badge " + (st.evals.engine === "off" ? "off" : "on");
 }
 
@@ -57,26 +57,27 @@ async function loadSession() {
   const s = await (await fetch(`/api/session?session_id=${encodeURIComponent(SID)}`)).json();
   SID = s.id; localStorage.setItem("cp_session", SID);
   renderSession(s);
-  (s.pending || []).forEach((a) => renderApproval(addMsg("agent", `<p>This application is still waiting for your approval:</p>`), a));
+  (s.pending || []).forEach((a) => renderApproval(addMsg("agent", `<p>You have an application waiting.</p>`), a));
 }
 
 function renderSession(s) {
   hasCV = !!s.cv_loaded;
   $("#attach").classList.toggle("has-cv", hasCV);
-  $("#attach").title = hasCV ? `CV loaded: ${s.cv_name}. Attach another to replace it` : "Attach your CV (PDF or TXT, max 3 MB)";
+  $("#attach").title = hasCV ? `CV loaded: ${s.cv_name}. Attach another to replace it` : "Attach your CV (PDF or TXT, up to 3 MB)";
   const iv = s.interview || {};
   Voice.setInterview(!!iv.questions && (iv.index || 0) < iv.questions.length);
+  window.AshaLive?.setInterview(!!iv.questions && (iv.index || 0) < iv.questions.length); // asha-live
   const p = s.profile || {};
   const keys = Object.keys(p);
   $("#profile").innerHTML = (s.cv_loaded ? `<dt>CV</dt><dd>${esc(s.cv_name)}</dd>` : "") +
     (keys.length ? keys.map((k) => `<dt>${esc(k.replace(/_/g, " "))}</dt><dd>${esc(Array.isArray(p[k]) ? p[k].join(", ") : p[k])}</dd>`).join("")
-      : `<dd class="muted" style="grid-column:1/-1">Nothing yet. Tell me the role, city or salary you want.</dd>`);
+      : `<dd class="muted" style="grid-column:1/-1">Nothing yet. Tell her the role, city or salary you want.</dd>`);
   const apps = s.applications || [];
   const pend = s.pending || [];
-  $("#app-count").textContent = apps.length + (pend.length ? ` · ${pend.length} pending` : "");
-  $("#apps").innerHTML = (apps.map((a) => `<li><b>${esc(a.job_id)} · ${esc(a.job_title)}</b>${esc(a.company)} <span class="pill ok">${esc(a.status)}</span> ${esc(a.applied_on)}<div class="tiny muted">${esc(a.next_step)}</div></li>`).join("") +
-    pend.map((a) => `<li><b>${esc(a.job_id)} · ${esc(a.job_title)}</b>${esc(a.company)} <span class="pill warn">awaiting approval</span></li>`).join("")) ||
-    `<li class="muted">No applications yet.</li>`;
+  $("#app-count").textContent = pend.length ? `${apps.length ? apps.length + " done, " : ""}${pend.length} waiting` : apps.length;
+  $("#apps").innerHTML = (apps.map((a) => `<li><b>${esc(a.job_title)} (${esc(a.job_id)})</b>${esc(a.company)} <span class="pill ok">${esc(a.status)}</span> ${esc(a.applied_on)}<div class="tiny muted">${esc(a.next_step)}</div></li>`).join("") +
+    pend.map((a) => `<li><b>${esc(a.job_title)} (${esc(a.job_id)})</b>${esc(a.company)} <span class="pill warn">waiting for you</span></li>`).join("")) ||
+    `<li class="muted">Nothing here yet.</li>`;
 }
 
 /* ---------- CV ---------- */
@@ -92,15 +93,15 @@ function attach(a) {
   attached = a;
   const box = $("#attached");
   box.hidden = !a;
-  box.innerHTML = a ? `<span class="file">📄 <span>${esc(a.name)}</span><button type="button" aria-label="Remove attachment">✕</button></span>` : "";
+  box.innerHTML = a ? `<span class="file">${icon("file")}<span>${esc(a.name)}</span><button type="button" aria-label="Remove file">${icon("close")}</button></span>` : "";
   if (!a) return;
   box.querySelector("button").addEventListener("click", () => { if (a.text) $("#input").value = a.text; attach(null); });
   $("#input").focus();
 }
 function attachFile(file) {
   if (!file) return;
-  if (!/\.(pdf|txt|md)$/i.test(file.name)) return sysNote("⚠️ I can read PDF or TXT files. Please attach your CV in one of those formats.");
-  if (file.size > 3 * 1024 * 1024) return sysNote("⚠️ That file is over 3 MB. Please attach a smaller one.");
+  if (!/\.(pdf|txt|md)$/i.test(file.name)) return sysNote("I can only read PDF and TXT files. Save your CV as one of those and attach it again.");
+  if (file.size > 3 * 1024 * 1024) return sysNote("That file is over 3 MB. Attach a smaller one.");
   attach({ name: file.name, file });
 }
 async function uploadAttached(a) {
@@ -126,28 +127,32 @@ $("#input").addEventListener("paste", (e) => {
   if (looksLikeCV) { e.preventDefault(); attach({ name: "Pasted CV", text: t }); }
 });
 async function loadSample() {
-  try { renderSession(await postJSON("/api/cv/sample", { session_id: SID })); sysNote("Using the sample CV of Riya Sharma, a made-up backend developer."); return true; }
-  catch (e) { sysNote("⚠️ " + e.message); return false; }
+  try { renderSession(await postJSON("/api/cv/sample", { session_id: SID })); sysNote("This is Riya Sharma's CV. She's a made-up backend developer."); return true; }
+  catch (e) { sysNote("" + e.message); return false; }
 }
-$("#cv-sample").addEventListener("click", async () => { if (!busy && await loadSample()) send(REVIEW); });
+$("#cv-sample").addEventListener("click", async () => { if (busy) return; document.body.classList.add("started"); if (await loadSample()) send(REVIEW); });
+$("#intro-attach").addEventListener("click", () => $("#cv-file").click());
 
 /* ---------- details panel: beside the chat on wide screens, a drawer on small ones ---------- */
-const wide = matchMedia("(min-width: 1101px)");
+const wide = matchMedia("(min-width: 1200px)");
 function showPanel(open) {
   document.body.classList.toggle("panel-open", open);
   $("#panel-btn").setAttribute("aria-expanded", String(open));
-  $("#panel-btn").textContent = open ? "✕ Hide details" : "🔎 Agent details";
+  $("#panel-btn").innerHTML = `${icon("steps")}<span>${open ? "Hide steps" : "See her steps"}</span>`;
+  $("#panel-btn").setAttribute("aria-label", open ? "Hide steps" : "See her steps");
 }
 $("#panel-btn").addEventListener("click", () => showPanel(!document.body.classList.contains("panel-open")));
-wide.addEventListener("change", () => showPanel(wide.matches));
+$("#panel-close").addEventListener("click", () => { showPanel(false); $("#panel-btn").focus(); });
 window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !wide.matches) showPanel(false); });
-showPanel(wide.matches);
+showPanel(false);
 $("#reset").addEventListener("click", async () => {
-  if (busy || !confirm("Start a new chat? This clears your CV, memory and applications.")) return;
+  if (busy || !confirm("Start a new chat? Your CV, saved details and applications will be cleared.")) return;
   renderSession(await postJSON("/api/session/reset", { session_id: SID }));
   attach(null); Asha.stop(); Asha.set("idle");
-  $("#messages").querySelectorAll(".msg:not(.intro)").forEach((n) => n.remove());
-  $("#trace").innerHTML = '<p class="muted tiny">Send a message and each step will show up here.</p>';
+  window.AshaLive?.calm(); // asha-live
+  document.body.classList.remove("started");
+  $("#messages").querySelectorAll(".msg").forEach((n) => n.remove());
+  $("#trace").innerHTML = '<p class="muted">Ask something and each step shows up here.</p>';
 });
 
 /* ---------- chat ---------- */
@@ -169,7 +174,7 @@ function sysNote(text) { addMsg("agent", `<p class="muted">${esc(text)}</p>`); }
 function newTurn(text) {
   const t = document.createElement("div");
   t.className = "turn";
-  t.innerHTML = `<div class="turn-h"><span>“${esc(text.slice(0, 60))}${text.length > 60 ? "…" : ""}”</span><span class="turn-time"></span></div>`;
+  t.innerHTML = `<div class="turn-h"><span>${esc(text.slice(0, 60))}${text.length > 60 ? "..." : ""}</span><span class="turn-time"></span></div>`;
   const tr = $("#trace");
   if (tr.querySelector("p.muted")) tr.innerHTML = "";
   tr.prepend(t);
@@ -191,16 +196,19 @@ async function send(text, voice = false) {
   text = text.trim() || REVIEW;
   let answered = false;
   Voice.pause();
+  document.body.classList.add("started");
   busy = true; $("#send").disabled = true;
   Asha.stop(); Asha.set("thinking");
-  addMsg("user", (file ? `<span class="file">📄 <span>${esc(file.name)}</span></span>` : "") + esc(text));
-  const bubble = addMsg("agent", `<span class="typing">${file ? "reading your CV" : "thinking"}…</span>`);
+  window.AshaLive?.sent(text); // asha-live
+  addMsg("user", (file ? `<span class="file">${icon("file")}<span>${esc(file.name)}</span></span>` : "") + esc(text));
+  const bubble = addMsg("agent", `<span class="typing">${file ? "Reading your CV" : "Thinking"}</span>`);
   if (file) {
     attach(null);
     try { renderSession(await uploadAttached(file)); }
     catch (e) {
-      bubble.innerHTML = `<p>⚠️ ${esc(e.message)}</p>`;
+      bubble.innerHTML = `<p>${esc(e.message)}</p>`;
       Asha.hold("concerned", 5000, "I couldn't read that file");
+      window.AshaLive?.calm(); // asha-live
       $("#input").value = typed;
       busy = false; $("#send").disabled = false;
       return false;
@@ -209,7 +217,8 @@ async function send(text, voice = false) {
   const turn = newTurn(text);
   const t0 = performance.now();
   const toolSteps = {};
-  let draft = null;
+  let draft = null, facts = 0;
+  const results = [];
   const approvals = [];
   try {
     const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session_id: SID, message: text, voice }) });
@@ -228,8 +237,9 @@ async function send(text, voice = false) {
       }
     }
   } catch (e) {
-    bubble.innerHTML = `<p class="muted">⚠️ ${esc(e.message)}</p>`;
+    bubble.innerHTML = `<p class="muted">${esc(e.message)}</p>`;
     Asha.hold("concerned", 5000, "Something went wrong");
+    window.AshaLive?.answered({ userText: text, replyMeta: { error: true } }); // asha-live
   } finally {
     busy = false; $("#send").disabled = false;
     turn.querySelector(".turn-time").textContent = ((performance.now() - t0) / 1000).toFixed(1) + "s";
@@ -238,34 +248,37 @@ async function send(text, voice = false) {
 
   function handle(ev) {
     switch (ev.type) {
-      case "status": bubble.innerHTML = `<span class="typing">${esc(ev.text)}…</span>`; break;
-      case "llm": step(turn, "llm", `🧠 ${ev.plan ? "Planner" : "LLM call"} #${ev.step}`, `<div class="tiny muted">${esc(ev.model)}${ev.plan ? " · plan: " + esc(ev.plan.join(" → ") || "(no tool)") : ""}</div>`); break;
-      case "note": step(turn, "llm", "💭 Agent note", `<div class="tiny">${esc(ev.text)}</div>`); break;
+      case "status": bubble.innerHTML = `<span class="typing">Thinking</span>`; break;
+      case "llm": step(turn, "llm", `${ev.plan ? "Plan" : "Model call"} ${ev.step}`, `<div class="tiny muted">${esc(ev.model)}${ev.plan ? ": " + esc(ev.plan.join(", ") || "no tool needed") : ""}</div>`); break;
+      case "note": step(turn, "llm", "Note", `<div class="tiny">${esc(ev.text)}</div>`); break;
       case "tool_call":
-        bubble.innerHTML = `<span class="typing">using ${esc(ev.name)}…</span>`;
         Asha.tool(ev.name);
-        toolSteps[ev.id] = step(turn, "tool", `🔧 ${esc(ev.name)}`, `<details><summary>input</summary>${pre(ev.args)}</details>`);
+        bubble.innerHTML = `<span class="typing">${esc($(".asha-line").textContent)}</span>`;
+        toolSteps[ev.id] = step(turn, "tool", esc(ev.name), `<details><summary>What went in</summary>${pre(ev.args)}</details>`);
         break;
       case "tool_result": {
-        const s = toolSteps[ev.id] || step(turn, "tool", `🔧 ${esc(ev.name)}`);
+        results.push({ name: ev.name, result: ev.result });
+        const s = toolSteps[ev.id] || step(turn, "tool", esc(ev.name));
         s.querySelector(".t").innerHTML += ` <span class="tiny muted">${ev.ms} ms</span>${ev.result && ev.result.error ? ' <span class="pill bad">error</span>' : ""}`;
-        s.insertAdjacentHTML("beforeend", `<details><summary>output</summary>${pre(ev.result)}</details>`);
+        s.insertAdjacentHTML("beforeend", `<details><summary>What came back</summary>${pre(ev.result)}</details>`);
         break;
       }
       case "guard": {
-        const ok = ev.passed;
-        step(turn, `guard ${ok ? "pass" : "fail"}`, `🛡️ Grounding guardrail ${ev.attempt > 1 ? "(re-check)" : ""}: ${ok ? "passed" : "FLAGGED"}`,
-          `<div class="tiny muted">${ev.checked_claims} claims checked against tool outputs / CV</div>${ok ? "" : pre(ev.unsupported)}`);
+        const ok = ev.passed; facts = ev.checked_claims;
+        step(turn, `guard ${ok ? "pass" : "fail"}`, `Fact check${ev.attempt > 1 ? ", second try" : ""}: ${ok ? "passed" : "problem found"}`,
+          `<div class="tiny muted">${ev.checked_claims} facts compared with the tool results and your CV</div>${ok ? "" : pre(ev.unsupported)}`);
         break;
       }
       case "draft": draft = ev.text; break;
-      case "revision": Asha.set("concerned"); step(turn, "guard fail", "🔁 Self-correction", `<div class="tiny">The check found a claim with no source, so the answer is being rewritten.</div>`); break;
+      case "revision": Asha.set("concerned"); step(turn, "guard fail", "Rewriting the answer", `<div class="tiny">One claim had no source, so she is writing it again.</div>`); break;
       case "answer": {
         let html = md(ev.text || "(no answer)");
-        html += `<div class="meta"><span class="pill ${ev.grounded ? "ok" : "warn"}">${ev.grounded ? "✓ grounded in tool data" : "⚠ partially unverified"}</span></div>`;
-        if (draft) html += `<details class="draft"><summary>The first draft had claims I couldn't back up. See it</summary>${md(draft)}</details>`;
+        html += Cards.render(results);
+        html += `<div class="meta">${!ev.grounded ? `<button type="button" class="proof warn">Some of this isn't confirmed. See why</button>` : facts ? `<button type="button" class="proof">${icon("check")}${facts} ${facts === 1 ? "fact" : "facts"} checked</button>` : ""}</div>`;
+        if (draft) html += `<details class="draft"><summary>My first draft had something I couldn't back up</summary>${md(draft)}</details>`;
         bubble.innerHTML = html;
         answered = true;
+        window.AshaLive?.answered({ userText: text, toolResults: results, replyMeta: { grounded: ev.grounded } }); // asha-live
         Asha.say(ev.text || "", ev.speech);
         approvals.splice(0).forEach((a) => renderApproval(bubble, a));
         reveal(bubble);
@@ -273,40 +286,42 @@ async function send(text, voice = false) {
       }
       case "eval": {
         if (ev.available) {
-          step(turn, "eval", `📏 Future AGI eval · ${esc(ev.metric)}: ${ev.score}${ev.approximate ? " (approx.)" : ""}`, `<div class="tiny muted">${esc(ev.reason)}</div>`);
-          bubble.querySelector(".meta")?.insertAdjacentHTML("beforeend", `<span class="pill ${ev.passed ? "ok" : "warn"}">${esc(ev.metric)} ${ev.score}</span>`);
+          step(turn, "eval", `Future AGI score: ${ev.score}${ev.approximate ? " (rough)" : ""}`, `<div class="tiny muted">${esc(ev.metric)}. ${esc(ev.reason)}</div>`);
+          bubble.querySelector(".meta")?.insertAdjacentHTML("beforeend", `<span>Future AGI score ${ev.score} of 1</span>`);
         } else {
-          step(turn, "eval", "📏 Future AGI eval: skipped", `<div class="tiny muted">${esc(ev.reason)}</div>`);
+          step(turn, "eval", "Future AGI score: skipped", `<div class="tiny muted">${esc(ev.reason)}</div>`);
         }
         break;
       }
       case "approval": if (ev.action) approvals.push(ev.action); break;
       case "session": renderSession(ev.session); break;
-      case "error": Asha.hold("concerned", 5000, "Something went wrong"); step(turn, "err", "❌ Error", `<div class="tiny">${esc(ev.text)}</div>`); bubble.innerHTML = `<p>⚠️ ${esc(ev.text)}</p>`; break;
-      case "done": if (ev.trace_id) turn.querySelector(".turn-h").insertAdjacentHTML("beforeend", `<span class="tiny muted" title="Future AGI trace id">trace ${esc(ev.trace_id.slice(0, 8))}…</span>`); break;
+      case "error": Asha.hold("concerned", 5000, "Something went wrong"); window.AshaLive?.answered({ userText: text, replyMeta: { error: true } }); /* asha-live */ step(turn, "err", "Error", `<div class="tiny">${esc(ev.text)}</div>`); bubble.innerHTML = `<p>${esc(ev.text)}</p>`; break;
+      case "done": if (ev.trace_id) turn.querySelector(".turn-h").insertAdjacentHTML("beforeend", `<span class="tiny muted" title="Future AGI trace id">trace ${esc(ev.trace_id.slice(0, 8))}</span>`); break;
     }
   }
 }
 
 function renderApproval(bubble, a) {
   const node = $("#tpl-approval").content.firstElementChild.cloneNode(true);
-  node.querySelector(".approval-job").innerHTML = `<b>${esc(a.job_id)} · ${esc(a.job_title)}</b> @ ${esc(a.company)}`;
+  node.querySelector(".approval-job").innerHTML = `${esc(a.job_title)} (${esc(a.job_id)}), ${esc(a.company)}`;
   node.querySelector(".approval-note").value = a.cover_note;
   const c = a.claim_check || {};
-  const flags = [...(c.invented_numbers || []).map((n) => `number “${n}” not in your CV`), ...(c.invented_skills || []).map((n) => `skill “${n}” not in your CV`)];
-  node.querySelector(".approval-check").innerHTML = flags.length
-    ? `<span class="pill bad">claim check</span> ${esc(flags.join("; "))}. Fix this before you approve.`
-    : `<span class="pill ok">claim check passed</span> no numbers or skills beyond your CV${(c.placeholders_for_user || []).length ? " · fill the [placeholders]" : ""}`;
+  const flags = [...(c.invented_numbers || []).map((n) => `"${n}" is a number your CV doesn't have`), ...(c.invented_skills || []).map((n) => `"${n}" is a skill your CV doesn't have`)];
+  const check = node.querySelector(".approval-check");
+  check.classList.toggle("bad", !!flags.length);
+  check.textContent = flags.length ? `${flags.join(". ")}. Fix this before you approve.`
+    : `Every number and skill in this note is in your CV.${(c.placeholders_for_user || []).length ? " Fill in the [brackets]." : ""}`;
   const act = async (approve) => {
     const note = node.querySelector(".approval-note").value;
-    if (approve && /\[[^\]]+\]/.test(note) && !confirm("The note still has [placeholders]. Submit anyway?")) return;
+    if (approve && /\[[^\]]+\]/.test(note) && !confirm("Some [brackets] are still empty. Approve anyway?")) return;
     try {
       const r = await postJSON("/api/approve", { session_id: SID, action_id: a.action_id, approve, cover_note: note });
       renderSession(r.session);
       node.classList.add("done");
       Asha.stop();
-      if (approve) Asha.hold("happy", 4000, "Added to your tracker!"); else Asha.hold("idle", 3000, "Okay, nothing was sent");
-      node.querySelector(".approval-actions").innerHTML = approve ? '<span class="pill ok">✓ Approved and added to your tracker</span>' : '<span class="pill">Rejected. Nothing was sent.</span>';
+      if (approve) Asha.hold("happy", 4000, "Added to your tracker"); else Asha.hold("idle", 3000, "Okay, I won't use it");
+      if (approve) window.AshaLive?.answered({ replyMeta: { approved: true } }); // asha-live
+      node.querySelector(".approval-actions").innerHTML = approve ? '<span class="stamp">Approved</span><span class="muted">It is in your tracker now.</span>' : '<span class="muted">Rejected. Nothing was sent.</span>';
     } catch (e) { alert(e.message); }
   };
   node.querySelector(".ok").addEventListener("click", () => act(true));
@@ -314,10 +329,14 @@ function renderApproval(bubble, a) {
   bubble.appendChild(node);
 }
 
-$("#composer").addEventListener("submit", (e) => { e.preventDefault(); const v = $("#input").value; $("#input").value = ""; send(v); });
+$("#composer").addEventListener("submit", (e) => { e.preventDefault(); const v = $("#input").value; $("#input").value = ""; $("#input").style.height = ""; send(v); });
 $("#input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#composer").requestSubmit(); } });
 $("#input").addEventListener("input", (e) => { e.target.style.height = "auto"; e.target.style.height = Math.min(180, e.target.scrollHeight) + "px"; });
-$("#chips").addEventListener("click", (e) => { const q = e.target.dataset?.q; if (q) send(q); });
+document.addEventListener("click", (e) => {
+  const q = e.target.closest?.("[data-q]")?.dataset.q;
+  if (q) send(q);
+  if (e.target.closest?.(".proof")) showPanel(true);
+});
 
 // wait for voice.js, which loads after this file
 document.addEventListener("DOMContentLoaded", () => { loadStatus(); loadSession(); });

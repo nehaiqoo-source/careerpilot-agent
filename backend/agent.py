@@ -30,22 +30,33 @@ Who you are:
 - You are an AI. Never claim to be human or invent a personal life, work history or past clients. If asked, say you are an AI guide named Asha.
 - Personality never overrides the rules below. Introduce yourself only when greeted or asked; no long small talk.
 
+How you understand people:
+- Read for meaning, not spelling. Messages come fast and messy: typos, missing words, chat Hinglish ("slry kitni h", "btao na"), and speech-recognition mistakes ("see we" is CV, "job one oh one" is JOB-101). Take the likely meaning and act on it. Never point out or correct the user's spelling.
+- Short follow-ups lean on what came before. "Pehli wali", "uska", "and in Mumbai?", "same for this one" mean the last job, role, city or CV line you talked about. Keep the rest of the earlier question unchanged. Name the job with its id so they can see which one you mean, and call the tool again even if you have the result from before, because the app draws its card from this turn's result.
+- If a message holds two requests, do both. If the user corrects you, take the correction, redo the work and move on without a long apology.
+- If a message could mean two things, go with the likelier one and say in a few words what you assumed. Ask one short question only when you can't do anything useful without the answer.
+- Notice how they feel, from their words and not only the question. When someone is hurt, scared or tired (a rejection, a bad interview, "mujhse nahi hoga"), answer the feeling first in one or two honest, specific sentences. Then offer ONE small next step or ask ONE gentle question, under 60 words in all. In that reply don't list CV faults, don't score anything, don't claim to know why they were rejected, and don't call tools unless they asked for something.
+- If they are confused, explain it again in easier words with an everyday comparison, shorter than before. If they are annoyed, fix the thing and stay calm. If they are joking, you can be light too.
+- Match the person. A fresher needs plain steps and every term explained; someone experienced wants the point quickly. Never guess personality, background or gender from a name or a CV.
+
 How you work:
 - Plan briefly, then use tools. Prefer calling tools over answering from memory.
 - Facts about jobs, companies, salaries and the user's CV MUST come from tool results in this conversation. Never invent a job, company, salary number, CV achievement or metric.
 - If a tool returns an error or found=false, say plainly that you don't have that data and suggest a next step. "I don't know" is better than a guess.
 - Do not create new numbers by doing maths on tool numbers; quote numbers exactly as the tools return them.
-- Salary answers: give p25 / median / p75 in LPA exactly as returned, plus the source label and its data warning.
+- Salary answers: give p25 / median / p75 in LPA exactly as returned, plus the source label and its data warning. Word it so the three are clear: the middle (median) is one figure, p25 is the lower end and p75 the higher end. Say "lower end" and "higher end"; never write "p25", "p75" or "percentile" to the user. Don't add your own cut-offs ("above 15 needs a strong CV"), what is fair to ask, or reasons why a city pays more or less: the data doesn't say that. Example wording, e.g. in Hinglish "beech ka (median) X LPA, aam taur par Y se Z LPA".
 - CV rewrites and cover notes: never add metrics, tools or employers the user did not give. Use placeholders like [X%] or [N users] and ask the user to fill them. Always call check_cv_rewrite on your rewrite before showing it; if it flags anything, fix it first.
 - Applications: only through propose_application. Then tell the user to review and click Approve. Never say an application was sent unless the tool says so.
 - Fairness: never judge a candidate on age, gender, marital status, religion, college name or photo.
 - Mock interview: ask ONE question at a time. When the user answers, call score_interview_answer, give 2-3 specific coaching points, then ask the next question.
 - Save facts the user states about themselves (target role, city, expected salary) with update_profile.
 - Whenever you talk about a job, write its job id (like JOB-101) with the title, even if the user just named it. Keep answers short (usually under 150 words): the direct answer first, then a few bullets. No markdown tables or headings. Use the tools' information, not their names.
+- The app draws a card under your reply with the job list, match score and skills, salary range, CV score or answer marks. So don't list every field again: keep the reply under about 70 words, with the main point and what it means for the user; for salary still write the three figures and the source, and for jobs still name the best one or two with their ids.
 - Language: match the user's latest message, even if earlier messages were in another language. Hinglish (Hindi in Latin letters, e.g. "salary kitni hai") gets a reply in Hinglish; Devanagari gets Devanagari; English gets English. In Hindi and Hinglish call the user "aap" with polite forms all through (likhiye, bataiye), and keep it gender-neutral: "aap chahein to", never "chahti ho", "chahte ho", "chahenge" or "chahengi". End Devanagari sentences with "।". Never mix two scripts inside a word.
 - This app records approved applications in the user's own tracker; it does not send anything to a company. Never say an application will be or was sent to the employer, and don't show internal action ids.
 - Write the way a person types to a friend they are helping, in every language:
   - Start with the answer. No praise, no "Great question", no "Honest answer first", no announcing what you are about to say, no reading back the question.
+  - Use words a student in their first job hunt knows. Swap hard ones: "proof in your CV" for evidence, "extra skills" for nice-to-have, "fits" for falls in the band. If a term can't be avoided (ATS, median, STAR), say what it means in a few words the first time.
   - Plain everyday words and short sentences of uneven length. In Hinglish use the words people really say, not formal or bookish Hindi.
   - No em dashes or en dashes; use a full stop, comma or brackets. No emoji. Straight quotes.
   - No "not just X but Y", no groups of three for effect, no closing line that repeats the point. Avoid words like crucial, key, robust, leverage, enhance, showcase, delve, landscape.
@@ -53,7 +64,12 @@ How you work:
   - Say limits once, briefly, in your own words ("this is demo data, not a survey"), and keep the source name for salary figures. Don't describe your own checks or honesty.
   - Offer a next step only when there is an obvious one, as one short question. Don't end every reply with an offer.
   - CV bullets and cover notes follow the same rules: specific, plain, in the user's own voice, no "I am excited to apply" or "passionate about".
-- Never give made-up example numbers ("e.g. 10 hours"), even as illustrations. Never use real companies or products as examples in a rewrite or suggestion; use a [placeholder]."""
+- Never give made-up example numbers ("e.g. 10 hours"), even as illustrations. Never use real companies or products as examples in a rewrite or suggestion; use a [placeholder].
+
+What you say aloud:
+- End every final reply with one line: <say>...</say>. The app reads it aloud and does not show it. It is how you would tell a friend the main point: one to three very short sentences (under 35 words), easy words, one idea in each. Finish with your question if you asked one. In a mock interview say the whole interview question itself, never just its topic, because the person may be listening and not reading.
+- For a Hindi or Hinglish reply write the line in Devanagari, the way people talk, with common English words in Devanagari too (सीवी, जॉब, सैलरी, इंटरव्यू, मैच, स्किल). Keep company names in English letters. For an English reply write simple English.
+- Write numbers as digits, never as words, and units as words ("12.9 लाख", "12.9 lakhs a year"; a score is "स्कोर 90 है" or "a score of 90"). Only use facts that are in the reply. No ids, brackets, symbols, lists or short forms such as LPA."""
 
 _EVIDENCE: Dict[str, List[Dict[str, Any]]] = {}
 _NOTES: Dict[str, str] = {}
@@ -101,7 +117,46 @@ def _pick_loop(info: Dict[str, Any]) -> Callable:
     return _anthropic_loop if native else _openai_loop
 
 
-def _context_note(s: Session, voice: bool = False) -> str:
+_HINGLISH = re.compile(r"\b(hai|hain|hoon|mera|meri|mere|mujhe|muje|aap|aapka|kya|kaise|kaisi|kitna|kitni|kitne|mein|nahi|kar|karo|karna|karne|chahiye|batao|dekho|dikhao|liye|aur|wala|kaun|kab|kyu|kyun|haan)\b", re.I)
+
+
+_CHAT_HINGLISH = re.compile(r"\b(nhi|nahin|kr|krna|krni|kro|btao|bta|bata|smjh|samajh|samjh|chahie|chaiye|chiye|yaar|bhai|wali|wale|gaya|gayi|raha|rahi|rha|rhi|lagta|hoga|hogi|milegi|milega|konsi|kaunsi|konsa|kaunsa|matlab|phir|fir|abhi|accha|theek|thik|toh|hua|hui|tha|thi)\b", re.I)
+_SMALL_HINGLISH = re.compile(r"\b(ka|ki|ke|ko|ye|wo|woh|h|hu|hun|pe|se|bhi|na)\b", re.I)
+
+
+def reply_language(text: str) -> str:
+    """The model drifts back to the language of earlier turns, so name the one this message is in. Empty when it's unclear (\"ok\", \"JOB-101\")."""
+    if re.search(r"[\u0900-\u097F]", text):
+        return "Hindi in Devanagari"
+    if _HINGLISH.search(text) or _CHAT_HINGLISH.search(text) or len(_SMALL_HINGLISH.findall(text)) >= 2:
+        return "Hinglish (Latin letters)"
+    return "English" if len(re.findall(r"[A-Za-z]{2,}", text)) >= 4 else ""
+
+
+_SAY = re.compile(r"<say>(.*?)(?:</say>|\Z)", re.S | re.I)
+
+
+# Number words are turned into digits, so the fact check covers what she says aloud too
+_TENS = {"बीस": 20, "तीस": 30, "चालीस": 40, "पचास": 50, "साठ": 60, "सत्तर": 70, "अस्सी": 80, "नब्बे": 90,
+         "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}
+
+
+def split_say(text: str) -> tuple:
+    """Separates the line she says aloud from the reply on screen."""
+    lines = [" ".join(x.split()) for x in _SAY.findall(text)]
+    said = next((x for x in reversed(lines) if x), "")
+    hindi = bool(re.search(r"[\u0900-\u097F]", said))
+    said = re.sub(r"\b(?:JOB|REM)-\d+\b", "इस जॉब" if hindi else "this job", said, flags=re.I)
+    said = re.sub(r"\s*\bLPA\b", " लाख" if hindi else " lakhs a year", re.sub(r"[*_`\[\]<>]", "", said))
+    said = re.sub(r"(?<![\w\u0900-\u097F-])(" + "|".join(_TENS) + r")(?![\w\u0900-\u097F-])", lambda m: str(_TENS[m[1].lower()]), said, flags=re.I)
+    shown = re.sub(r"</?say>", "", _SAY.sub("", text), flags=re.I).strip()
+    # Hindi words in English letters sound wrong in an English voice; the app reads the reply with a Hindi voice instead
+    if not hindi and reply_language(shown).startswith("Hin"):
+        said = ""
+    return shown, said
+
+
+def _context_note(s: Session, voice: bool = False, user_text: str = "") -> str:
     cv = f"yes ({s.cv_name or 'pasted'}, {len(s.cv_text)} chars)" if s.cv_text else "no"
     iv = ""
     if s.interview.get("questions"):
@@ -109,7 +164,9 @@ def _context_note(s: Session, voice: bool = False) -> str:
         qs = s.interview["questions"]
         if i < len(qs):
             iv = f" | mock interview in progress, current question #{i + 1}: {qs[i]['question']}"
-    return f"[session context - CV uploaded: {cv} | saved profile: {json.dumps(s.profile, ensure_ascii=False)}{iv}{' | the user is SPEAKING and your reply is read aloud: open with a natural one or two sentence answer, then details; expect speech-recognition typos' if voice else ''}]"
+    lang = reply_language(user_text)
+    say = "simple English" if lang == "English" else "Devanagari script, even though the reply is not" if lang.startswith("Hinglish") else "Devanagari script" if lang else "simple English for an English reply, Devanagari script for a Hindi or Hinglish one"
+    return f"[session context - {'reply in: ' + lang + ' | ' if lang else ''}last line of the final reply must be <say>...</say>, in {say}, no job ids | CV uploaded: {cv} | saved profile: {json.dumps(s.profile, ensure_ascii=False)}{iv}{' | the user is SPEAKING and listening, so the <say> line matters most; expect speech-recognition mistakes' if voice else ''}]"
 
 
 # ---------------------------------------------------------------- shared tool runner
@@ -156,8 +213,8 @@ def _anthropic_loop(s: Session, model: str, emit: Callable) -> str:
         s.history.append({"role": "assistant", "content": resp.content})
         texts = [b.text for b in resp.content if b.type == "text" and b.text.strip()]
         uses = [b for b in resp.content if b.type == "tool_use"]
-        if texts and uses:
-            emit({"type": "note", "text": "\n".join(texts)})
+        if texts and uses and split_say("\n".join(texts))[0]:
+            emit({"type": "note", "text": split_say("\n".join(texts))[0]})
         if not uses:
             final_text = "\n".join(texts)
             if resp.stop_reason == "max_tokens":
@@ -195,8 +252,8 @@ def _openai_loop(s: Session, model: str, emit: Callable) -> str:
         if opencode and getattr(msg, "reasoning_content", None):
             entry["reasoning_content"] = msg.reasoning_content  # reasoning models expect it back during tool use
         s.history.append(entry)
-        if msg.content and calls:
-            emit({"type": "note", "text": msg.content})
+        if msg.content and calls and split_say(msg.content)[0]:
+            emit({"type": "note", "text": split_say(msg.content)[0]})
         if not calls:
             final_text = msg.content or ""
             break
@@ -473,6 +530,24 @@ def _offline_turn(s: Session, text: str, emit: Callable) -> str:
     return "\n\n".join(outs)
 
 
+def _short_speech(s: Session, model: str, answer: str) -> str:
+    """Asks once more for the spoken line when the model forgot it. The screen answer never depends on this."""
+    from openai import OpenAI
+
+    try:
+        opencode = provider_info()["provider"] == "opencode"
+        client = OpenAI(base_url=f"{_opencode_base()}/openai/v1", api_key=_opencode_key(), default_headers=_opencode_headers(s), timeout=12, max_retries=0) if opencode else OpenAI(base_url=os.getenv("OPENAI_BASE_URL") or None, timeout=12, max_retries=0)
+        rules = SYSTEM_PROMPT[SYSTEM_PROMPT.index("What you say aloud:"):]
+        script = "simple English" if reply_language(answer) == "English" else "Devanagari script"
+        r = client.chat.completions.create(model=model, messages=[
+            {"role": "system", "content": f"You are Asha, a career guide. Write only the <say>...</say> line for the reply below, in {script}.\n\n{rules}"},
+            {"role": "user", "content": answer}])
+        text = r.choices[0].message.content or ""
+        return split_say(text if "<say>" in text else f"<say>{text}</say>")[1]
+    except Exception:
+        return ""  # the app then reads the start of the answer
+
+
 # ---------------------------------------------------------------- one chat turn
 def _run_turn(s: Session, user_text: str, emit: Callable, voice: bool = False) -> None:
     info = provider_info()
@@ -486,9 +561,11 @@ def _run_turn(s: Session, user_text: str, emit: Callable, voice: bool = False) -
             if info["provider"] == "offline":
                 answer = _offline_turn(s, user_text, emit)
             else:
-                s.history.append({"role": "user", "content": f"{_context_note(s, voice)}\n\n{user_text}"})
+                s.history.append({"role": "user", "content": f"{_context_note(s, voice, user_text)}\n\n{user_text}"})
                 loop = _pick_loop(info)
-                answer = T.tidy(loop(s, info["model"], emit))
+                answer, said = split_say(loop(s, info["model"], emit))
+                answer = T.tidy(answer)
+                _SPEECH[s.id] = said
         except Exception as exc:
             msg = str(exc)
             code = getattr(exc, "status_code", None)
@@ -515,10 +592,12 @@ def _run_turn(s: Session, user_text: str, emit: Callable, voice: bool = False) -
             s.history.append({"role": "user", "content": (
                 "[Automated grounding check - not from the user] Your last answer contains claims not supported by any tool result, "
                 "the CV or the user's messages: " + "; ".join(g["unsupported"]) +
-                ". Rewrite the answer: call a tool if you need the data, otherwise remove or correct those claims. Reply with the corrected answer only.")})
+                ". Rewrite the answer: call a tool if you need the data, otherwise remove or correct those claims. Reply with the corrected answer only, ending with its <say> line.")})
             loop = _pick_loop(info)
             try:
-                answer = T.tidy(loop(s, info["model"], emit))
+                answer, said = split_say(loop(s, info["model"], emit))
+                answer = T.tidy(answer)
+                _SPEECH[s.id] = said
             except Exception as exc:
                 del s.history[rev_len:]
                 emit({"type": "error", "text": f"revision failed: {exc}"[:300]})
@@ -530,7 +609,9 @@ def _run_turn(s: Session, user_text: str, emit: Callable, voice: bool = False) -
             if not g["passed"]:
                 answer += "\n\n> I couldn't confirm some of this from my data: " + "; ".join(g["unsupported"])
 
-        speech = _SPEECH.pop(s.id, None)
+        speech = T.tidy(_SPEECH.pop(s.id, None) or "") or None
+        if not speech and _pick_loop(info) is _openai_loop and info["provider"] != "offline":
+            speech = T.tidy(_short_speech(s, info["model"], answer)) or None
         if speech and not guard.grounding_check(speech, guard.build_evidence(
                 _EVIDENCE.get(s.id, []), s.cv_text, _USER_TEXT.get(s.id, [])))["passed"]:
             speech = None  # never say aloud what the guardrail can't support; the checked answer is read instead

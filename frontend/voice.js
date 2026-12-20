@@ -9,14 +9,19 @@ const Voice = (() => {
   const DIGIT = { zero: 0, oh: 0, o: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
   /* "job one oh one", "job number 101", "जॉब 101" -> JOB-101 */
   function clean(t) {
-    return t.trim().replace(/जॉब(?=\s*(?:नंबर\s*)?\d)/g, "job").replace(/नंबर/g, "number")
+    return t.trim()
+      // what speech recognition hears when someone says "CV", "resume" or "ATS"
+      .replace(/\b(my|the|your|this|mera|meri|apna|apni|a|review|check)\s+(?:see\s?(?:we|vee|v)|sea\s?(?:we|vee|v)|c\s+v|c\s?we|civi|seevi|siwi)\b/gi, "$1 CV")
+      .replace(/\b(?:c\s?v|see vee|civi)\b/gi, "CV").replace(/\b(?:a\s?t\s?s)\b(?=\s+(?:score|friendly|check))/gi, "ATS")
+      .replace(/जॉब(?=\s*(?:नंबर\s*)?\d)/g, "job").replace(/नंबर/g, "number")
       .replace(/\bjob((?:\s+(?:zero|oh|o|one|two|three|four|five|six|seven|eight|nine)){3})\b/gi, (_, w) => "JOB-" + w.trim().toLowerCase().split(/\s+/).map((d) => DIGIT[d]).join(""))
       .replace(/\bjob\s*(?:number|id|no\.?)?\s*[-#]?\s*(\d)\s?(\d)\s?(\d)\b/gi, "JOB-$1$2$3");
   }
 
   function paint() {
     const [talk, mic] = btns();
-    talk.textContent = on ? "⏹ End conversation" : "🎙️ Talk to Asha";
+    talk.innerHTML = on ? icon("stop") + "Stop talking" : icon("mic") + "Talk to Asha";
+    mic.innerHTML = icon(on ? "stop" : "mic"); mic.setAttribute("aria-label", on ? "Stop talking" : "Talk to Asha");
     [talk, mic].forEach((b) => { b.classList.toggle("live", on); b.setAttribute("aria-pressed", String(on)); });
   }
   function drop() {
@@ -41,7 +46,7 @@ const Voice = (() => {
     if (low.length < 40 && /repeat|say (that|it) again|(phir|fir) se bolo|dobara bolo|फिर से बोलो|दोबारा बोलो/.test(low)) return Asha.repeat();
     if (/sample|सैंपल/.test(low) && /\b(cv|resume)\b|सीवी|रिज्यूम/.test(low)) { if (await loadSample()) return Asha.say("Sample CV is loaded. You can ask me to review it."); return listen(); }
     if (/^(please )?(approve|reject|submit|send it|bhej do|approve karo|reject karo|अप्रूव|अप्रूव करो|भेज दो)( it| please)?$/.test(low) && document.querySelector(".approval:not(.done)"))
-      return local("Please check the cover note and click Approve or Reject on the screen. I never send an application by voice alone.");
+      return local("Read the cover note first, then click Approve or Reject. I don't take that one by voice.");
     const ok = await send(text, true);
     if (!ok && on) setTimeout(listen, 3000);
   }
@@ -64,22 +69,22 @@ const Voice = (() => {
     r.onerror = (e) => {
       if (e.error === "no-speech" || e.error === "aborted") return; // onend follows
       const msg = { "not-allowed": "I need microphone permission to hear you", "audio-capture": "I can't find a microphone" }[e.error]
-        || "Speech recognition isn't available here. Please open me in Chrome";
+        || "I can't hear you in this browser. Try Chrome";
       end(msg);
     };
     r.onend = () => {
       if (rec !== r) return;
       if (heard.trim()) return finish();
       rec = null;
-      if (++quiet >= 3) return end("I'll stop listening now. Tap Talk when you need me");
+      if (++quiet >= 3) return end("I've stopped listening. Tap the mic to start again");
       setTimeout(listen, 300);
     };
-    Asha.set("listening", quiet ? "Still listening…" : "I'm listening…");
+    Asha.set("listening", quiet ? "Still listening" : "I'm listening");
     try { r.start(); } catch { end("I couldn't start the microphone"); }
   }
 
   function toggle() {
-    if (!SR) return Asha.hold("concerned", 9000, "Voice commands need Chrome, Edge or Safari");
+    if (!SR) return Asha.hold("concerned", 9000, "To talk to me, use Chrome, Edge or Safari");
     if (on) return end();
     on = true; quiet = 0; paint(); Asha.stop(); Asha.voice(true);
     listen();
