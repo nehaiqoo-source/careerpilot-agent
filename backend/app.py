@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+import logging
 import os
 from pathlib import Path
 
@@ -19,6 +20,7 @@ import tracing  # noqa: E402
 
 tracing.init_tracing()
 
+import access  # noqa: E402
 import agent  # noqa: E402
 import guard  # noqa: E402
 import tools as T  # noqa: E402
@@ -154,9 +156,15 @@ async def _no_cache(request, call_next):
     resp = await call_next(request)
     if request.url.path == "/" or request.url.path.startswith("/static"):
         resp.headers["Cache-Control"] = "no-cache"
+    elif request.url.path.startswith("/api/"):
+        resp.headers["Cache-Control"] = "no-store"  # personal data, never kept by a proxy
     return resp
 
 
 @app.exception_handler(Exception)
 async def _err(_req, exc):  # pragma: no cover
-    return JSONResponse({"detail": str(exc)}, status_code=500)
+    logging.getLogger("uvicorn.error").error("request failed: %s", exc)
+    return JSONResponse({"detail": "Something went wrong on the server. Try again."}, status_code=500)
+
+
+access.install(app)  # last, so it runs before everything else

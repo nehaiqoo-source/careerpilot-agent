@@ -77,6 +77,20 @@ Ten of the 21 cases check understanding: typos, chat Hinglish, misheard speech, 
 
 Model answers vary between runs, so repeat the evals before relying on one score.
 
+## Put it on a server
+
+On an Ubuntu or Debian VPS, clone the repo and run:
+
+```bash
+sudo bash deploy/setup.sh
+```
+
+The script asks for the API keys, then starts the app behind Caddy with HTTPS. Anyone with the link can use it, up to 30 messages an hour per person and 300 a day in total. Set `APP_PASSWORD` in `.env` if you want a login page. You don't need to buy a domain: it uses a free `sslip.io` address made from the server's IP. It stops without changing anything if another program already uses port 80 or 443. To update, run `git pull` and the script again.
+
+### Frontend on Vercel, backend on the server
+
+The live demo runs at https://careerpilot-asha.vercel.app. Vercel serves the files in `frontend/` and passes `/api` calls to the server (`frontend/vercel.json`), so the browser sees one address and the keys stay on the server. Both sides share an `ORIGIN_SECRET`, which lets the server trust the visitor address Vercel sends and count the message limit per person. To update the frontend, run `vercel deploy --prod` inside `frontend/`.
+
 ## Architecture
 
 ```
@@ -154,3 +168,6 @@ docs/      DEMO_SCRIPT.md
 | `FI_EVAL_ENGINE` | `auto` | `auto` / `turing` / `local` / `off` |
 | `LIVE_JOBS` | `0` | `1` adds live Remotive remote jobs |
 | `PORT` | `8000` | server port |
+| `APP_PASSWORD` | empty | asks visitors for this password; empty means no login |
+| `CHAT_PER_HOUR` | empty | messages per IP address per hour; empty means no limit |
+| `CHAT_PER_DAY` | empty | messages per day for the whole server; empty means no limit |

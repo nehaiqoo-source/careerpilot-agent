@@ -12,3 +12,7 @@ evals/results/run-*.json
 !evals/results/run-20261220-133838.json
 # demo videos stay on this machine; the submission links to the final one
 video/*.mp4
+# written by deploy/setup.sh on the server
+deploy/Caddyfile
+# Vercel project link, made by the CLI
+.vercel/

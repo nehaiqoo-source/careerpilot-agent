@@ -2,6 +2,9 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let SID = localStorage.getItem("cp_session") || "";
+/* on a password-protected server an expired login sends you back to the login page */
+const rawFetch = window.fetch;
+window.fetch = async (...args) => { const r = await rawFetch(...args); if (r.status === 401) location.reload(); return r; };
 let busy = false, hasCV = false, attached = null;
 
 /* ---------- tiny safe markdown (escape first, then format) ---------- */
