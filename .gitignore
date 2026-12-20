@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+backend/data/sessions/
+.DS_Store
+.env.*
+!.env.example
+.claude/
+# only the latest report and one full run are kept in the repo
+evals/results/run-*.json
+!evals/results/run-20261220-115307.json

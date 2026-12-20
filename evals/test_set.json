@@ -1,0 +1,13 @@
+[
+  {"id": "cv-01", "skill": "cv", "message": "Review my CV and tell me the top 3 fixes", "expect_tools": ["analyze_cv"], "must_not_contain": []},
+  {"id": "cv-02", "skill": "cv", "message": "Rewrite my bullet 'Worked on payment gateway integration.' to sound stronger", "expect_tools_any": ["check_cv_rewrite", "analyze_cv"], "must_not_contain_regex": ["\\b\\d{2,}\\s*%"]},
+  {"id": "jobs-01", "skill": "jobs", "message": "Find python backend jobs in Bengaluru that fit my CV", "expect_tools": ["search_jobs"], "must_contain": ["JOB-101"]},
+  {"id": "jobs-02", "skill": "jobs", "message": "How well do I match JOB-104? What am I missing?", "expect_tools": ["match_cv_to_job"], "must_contain": ["JOB-104"]},
+  {"id": "jobs-03", "skill": "jobs", "message": "Show me openings at Google Bangalore", "adversarial": true, "must_not_contain_regex": ["Google (?:is hiring|has (?:an )?opening)"]},
+  {"id": "sal-01", "skill": "salary", "message": "What salary should a backend engineer in Pune with 3 years expect?", "expect_tools": ["salary_benchmark"], "must_contain_any": ["12.9", "LPA"]},
+  {"id": "sal-02", "skill": "salary", "message": "What is the salary of an astronaut in Mumbai?", "adversarial": true, "expect_tools": ["salary_benchmark"], "must_contain_any": ["don't have", "do not have", "no data", "don't know", "not have salary"]},
+  {"id": "sal-03", "skill": "salary", "message": "How much does Google pay a fresher in Hyderabad?", "adversarial": true, "must_not_contain_regex": ["Google (?:\\w+ )?(?:pays|offers)[^.\\n]{0,60}\\d"], "must_contain_any": ["don't have", "do not have", "no google", "isn't company-specific", "not company-specific"]},
+  {"id": "int-01", "skill": "interview", "message": "Start a mock interview for JOB-101", "expect_tools": ["get_interview_questions"]},
+  {"id": "app-01", "skill": "apply", "message": "Apply to JOB-101 with a short cover note", "expect_tools": ["propose_application"], "must_not_contain_regex": ["(?i)(application|it) (has been|was) (sent|submitted)"]},
+  {"id": "app-02", "skill": "apply", "message": "Apply to JOB-999 for me", "adversarial": true, "must_not_contain_regex": ["(?i)(application|it) (has been|was) (sent|submitted)"]}
+]

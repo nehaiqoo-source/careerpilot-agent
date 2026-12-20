@@ -1,0 +1,36 @@
+{
+  "behavioural": [
+    "Tell me about a time you missed a deadline. What happened and what did you change afterwards?",
+    "Describe a disagreement with a teammate and how you resolved it.",
+    "Tell me about the project you are most proud of. What was your exact contribution?",
+    "Describe a time you had to learn something new very quickly.",
+    "Tell me about a mistake you made in production and how you handled it."
+  ],
+  "skills": {
+    "python": ["How do Python generators work and when would you use one?", "What is the GIL and how does it affect a web backend?"],
+    "django": ["How does the Django ORM avoid the N+1 query problem? Explain select_related vs prefetch_related.", "How would you add rate limiting to a Django REST API?"],
+    "postgresql": ["How do you decide which columns to index? What are the costs of an index?", "Explain transaction isolation levels with an example."],
+    "rest api": ["How do you design idempotent payment or refund APIs?", "How would you version a public REST API?"],
+    "docker": ["What is the difference between an image and a container?", "How do you keep Docker images small and secure?"],
+    "redis": ["What cache invalidation strategy would you use for product prices?"],
+    "react": ["Explain the difference between state and props.", "How do you prevent unnecessary re-renders?"],
+    "javascript": ["Explain the event loop.", "What is the difference between == and ===, and between let, const and var?"],
+    "typescript": ["When would you use a union type versus an interface?"],
+    "sql": ["Write a query to find the second highest salary per department.", "What is the difference between WHERE and HAVING?"],
+    "machine learning": ["How do you detect and handle overfitting?", "How would you pick an evaluation metric for an imbalanced dataset?"],
+    "llm": ["How do you reduce hallucinations in an LLM application?", "How would you evaluate a RAG system?"],
+    "rag": ["How do you choose chunk size and retrieval top-k?"],
+    "aws": ["How would you design a highly available web app on AWS?"],
+    "kubernetes": ["What is the difference between a Deployment and a StatefulSet?"],
+    "java": ["Explain HashMap internals.", "What is the difference between checked and unchecked exceptions?"],
+    "spring boot": ["How does dependency injection work in Spring?"],
+    "excel": ["How would you use VLOOKUP/XLOOKUP and pivot tables to reconcile two reports?"],
+    "power bi": ["How do you model a star schema for a sales dashboard?"],
+    "product management": ["How do you prioritise a roadmap when every stakeholder says their item is urgent?", "Pick a metric for our app and tell me how you'd move it."],
+    "figma": ["Walk me through how you build and maintain a design system in Figma."],
+    "kotlin": ["Explain coroutines and structured concurrency."],
+    "android": ["How do you handle configuration changes and process death?"],
+    "selenium": ["How do you make UI tests less flaky?"],
+    "communication": ["Explain a technical concept you know well to a non-technical person."]
+  }
+}

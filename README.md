@@ -1,0 +1,144 @@
+# CareerPilot: one AI agent for jobs, CVs, interviews and salary
+
+**Future AGI Hacks · Track 03, Hiring and people**
+
+Job seekers in India use five tools for one job hunt: a CV checker, job boards, interview prep, salary sites and a spreadsheet of applications. Generic chatbots also make things up. They write CV bullets with numbers you never achieved, list "openings" that don't exist, and guess salaries with confidence.
+
+CareerPilot is **one agent** that handles all of it and **shows its evidence for every claim**:
+
+| | What it does | How it avoids hallucinating |
+|---|---|---|
+| 📄 CV | Finds skills (with the CV line that proves each one), computes experience from dates, flags weak bullets and personal details that invite bias | Rule-based analysis; rewrites go through `check_cv_rewrite`, which blocks new numbers or skills and uses `[X%]` placeholders instead |
+| 🔎 Jobs | Searches the board, ranks by CV fit, scores a CV against any job or pasted JD | Every skill match quotes its evidence; the formula is shown; only jobs a tool returned can be mentioned |
+| 🎤 Interview | Mock interview from the job's required skills, one question at a time, STAR-rubric scoring | Rubric scores are deterministic; the LLM only coaches on top of them |
+| 💰 Salary | p25 / median / p75 by role, city and experience | The data source is always shown; unknown role → "I don't have data", never a guess |
+| ✅ Apply | Drafts the application + cover note | **Human-in-the-loop:** nothing is sent until the user clicks Approve; the cover note is claim-checked first |
+
+### Meet Asha
+
+The agent has a face and a voice. **Asha** is an AI career guide, drawn as an original full-body anime-style SVG (`frontend/avatar.js`). Her pose and expression follow what the agent is really doing: thinking, using a tool, answering, or concerned when the guardrail rejects a draft. Press **Talk to Asha** for a hands-free conversation: she listens, answers aloud, then listens again (`frontend/voice.js`, English, Hinglish or Hindi). Voice input uses the browser's speech recognition, so use Chrome, Edge or Safari; in Chrome the audio is processed by Google's speech service. Applications still need a click: a misheard word can never send one. Her persona is in the system prompt; she always says she is an AI, and her personality never overrides the grounding rules.
+
+## Quick start (2 minutes)
+
+```bash
+git clone https://github.com/nehaiqoo-source/careerpilot-agent.git && cd careerpilot-agent
+./run.sh
+```
+
+Open http://127.0.0.1:8000. The first run creates `.venv` (Python 3.12 via `uv`, or your `python3` ≥ 3.10) and `.env`.
+
+**Go live: add one key to `.env` and restart `./run.sh`.**
+
+```ini
+# OpenCode key: DeepSeek V4.1 Flash 1214 (OPENCODE_PLAN=go bills a Go subscription, =credits bills the balance)
+LLM_PROVIDER=opencode
+OPENCODE_API_KEY=...
+OPENCODE_PLAN=go
+LLM_MODEL=deepseek-v4.1-flash
+
+# or Claude directly (default model claude-opus-5-5)
+LLM_PROVIDER=anthropic
+ANTHROPIC_API_KEY=sk-ant-...
+
+# or any OpenAI-compatible API: OpenAI / Groq / Gemini / OpenRouter
+LLM_PROVIDER=openai
+OPENAI_API_KEY=...
+LLM_MODEL=gpt-4o-mini
+# OPENAI_BASE_URL=https://api.groq.com/openai/v1         (LLM_MODEL=llama-3.3-70b-versatile)
+# OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/   (LLM_MODEL=gemini-2.0-flash)
+
+# Future AGI tracing + hosted evals (bonus)
+FI_API_KEY=...
+FI_SECRET_KEY=...
+```
+
+With no key, the app runs in **offline demo mode**: a rule-based planner calls the same tools and guardrails, so you can try the UI end to end. The badges at the top of **Agent details** show which mode is on. Attach a CV with 📎 in the chat (PDF or TXT; drag and drop or pasting the text also works).
+
+## What the evals changed
+
+Running the 11-case set on the real model (DeepSeek V4.1 Flash) found problems the offline planner never showed:
+
+- **Guardrail bug:** `40,000 orders` in the CV was read as `40`, so a correct CV review was marked unverified (case `cv-01`). Numbers with thousands separators, including Indian style `1,20,000`, are now one number.
+- **Missing job id:** some match answers left out the job id (case `jobs-02`). A prompt rule alone didn't fix it, so the match tool now returns the job's name with its id. The case then passed 8 out of 8 repeats.
+- **Half-true answers passed:** a test answer with one correct salary and one invented Google offer scored 0.5 on Future AGI's `context_adherence`, and 0.5 counted as a pass. The app now needs at least 0.8 to show a pass.
+- **A wrong test:** `sal-03` failed an honest "I can't tell you what Google pays". It now fails only on an actual Google figure, or if the agent doesn't say it lacks the data.
+
+Model answers vary between runs, so repeat the evals before relying on one score.
+
+## Architecture
+
+```
+Browser (vanilla JS)                     FastAPI backend
+┌──────────────┐  NDJSON stream   ┌───────────────────────────────────────────────┐
+│ CV · memory  │ ───────────────► │ agent.py  plan → tool calls → answer          │
+│ chat         │                  │   ├─ DeepSeek via OpenCode / Claude / OpenAI  │
+│ live trace   │ ◄─────────────── │   └─ offline rule-based planner               │
+│ approvals    │                  │ tools.py  10 deterministic tools (evidence)   │
+└──────────────┘                  │ guard.py  grounding guardrail → self-fix      │
+                                  │           + Future AGI faithfulness eval      │
+                                  │ memory.py profile, CV, tracker, approvals     │
+                                  │ tracing.py traceAI → Future AGI Observe       │
+                                  └───────────────────────────────────────────────┘
+```
+
+**Agent design (tools, memory, planning, human approval)**
+- **Tools:** `analyze_cv`, `update_profile`, `search_jobs`, `match_cv_to_job`, `check_cv_rewrite`, `salary_benchmark`, `get_interview_questions`, `score_interview_answer`, `propose_application`, `list_applications`
+- **Memory:** profile facts the user states (target role, city, expected salary), CV, interview progress and applications are saved per session (`backend/data/sessions/`).
+- **Planning:** the model picks and chains tools itself (for example search → match → propose). The UI shows every step live.
+- **Human approval:** `propose_application` only creates a pending action. The user edits the cover note and approves or rejects it in the UI.
+
+## How the agent avoids hallucinating
+
+CareerPilot separates **facts** from **writing**. Every fact (jobs, companies, salary figures, skills, years of experience, scores) comes from deterministic tools that return their evidence: the CV line, job id, formula or data source. The LLM only plans and writes on top of that. After each answer a **grounding guardrail** (`backend/guard.py`) checks every number, job id and company name in the reply against the tool outputs, the CV and the user's own messages. A widely known employer mentioned without data (for example "Google pays 45 LPA") is flagged too. If anything is unsupported, the draft is rejected and the agent must **rewrite it using only verified data**. The UI shows the rejected draft and the self-correction. CV rewrites and cover notes pass `check_cv_rewrite`, which blocks invented metrics and skills and inserts `[placeholders]` for the user to fill. Unknown salaries or roles get a plain "I don't have data". Applications never leave without a human click. Finally, each answer is scored with **Future AGI `ai-evaluation`** (faithfulness or context adherence) and traced end to end with **traceAI**.
+
+## Future AGI: tracing and evals
+
+| Bonus requirement | Where |
+|---|---|
+| Trace of one full run, step by step | `backend/tracing.py`: traceAI auto-instruments the Anthropic/OpenAI SDK; manual spans for `AGENT` turn → `TOOL` calls → `GUARDRAIL` → `EVALUATOR`. Open app.futureagi.com → Observe → project `careerpilot-agent`. The trace id is also shown in the UI trace panel. |
+| Evals on a small test set, with scores | `evals/test_set.json` (11 cases, 4 adversarial) + `evals/run_evals.py` → `evals/results/latest.md` |
+| One thing fixed because a trace/eval showed it was wrong | See *Fix log* below |
+
+```bash
+.venv/bin/python evals/run_evals.py          # whole set
+.venv/bin/python evals/run_evals.py --only sal
+```
+
+Eval engine (`FI_EVAL_ENGINE`): `auto` uses Future AGI hosted evals (Turing) when FI keys are set; `local` uses the offline heuristic (approximate, weak on tables); `off` disables it.
+
+### Fix log (found by traces/evals during the build)
+1. **"Salary for astronaut" returned a backend-engineer salary.** A smoke run (now eval case `sal-02`) showed the planner falling back to the role from the CV. Now an explicit role the dataset doesn't know returns `found=false`, and the agent says it has no data.
+2. **Guardrail false positives.** Traces showed rubric constants ("score out of 100", "80-250 words") and job ids flagged as invented numbers. Scale constants and ids are now whitelisted, and the job's own facts are part of the claim-check evidence.
+3. **Hallucinated employer.** A mocked run answered "...Google also hires" after a job search. The guardrail only knew the board's companies, so a list of well-known employers was added; that draft is now rejected and rewritten.
+4. **CV parser counted empty lines as bullets**, which pulled the CV score down to 25/100. Found in the `analyze_cv` tool output in the trace and fixed.
+
+## Project layout
+
+```
+backend/   app.py (API) · agent.py (loop) · tools.py · guard.py · memory.py · tracing.py
+backend/data/  jobs.json · salaries.json · interview_bank.json · sample_cv.txt
+frontend/  index.html · avatar.js (Asha) · voice.js · app.js · styles.css   (no build step)
+evals/     test_set.json · run_evals.py · results/
+docs/      DEMO_SCRIPT.md
+```
+
+## Data honesty
+
+- `jobs.json` uses **fictional companies** as a demo job board. Set `LIVE_JOBS=1` to also pull real remote jobs from the public Remotive API.
+- `salaries.json` is an **illustrative benchmark**, not survey data. The agent always shows this label. Replace it with a real dataset before production use.
+- `sample_cv.txt` is a fictional person.
+
+## Configuration reference
+
+| Var | Default | Meaning |
+|---|---|---|
+| `LLM_PROVIDER` | auto | `anthropic`, `openai` or empty (auto-detect from keys; offline if none) |
+| `LLM_MODEL` | `claude-opus-5-5` / `gpt-4o-mini` | model id |
+| `LLM_EFFORT` | `medium` | Claude effort (`low`/`medium`/`high`); set empty for models without effort support |
+| `LLM_FALLBACK_MODEL` | `claude-opus-4-8` | retried once if Claude declines a request |
+| `OPENAI_BASE_URL` | – | for Groq, Gemini, OpenRouter, etc. |
+| `FI_API_KEY`, `FI_SECRET_KEY` | – | Future AGI tracing + hosted evals |
+| `FI_PROJECT_NAME` | `careerpilot-agent` | Observe project name |
+| `FI_EVAL_ENGINE` | `auto` | `auto` / `turing` / `local` / `off` |
+| `LIVE_JOBS` | `0` | `1` adds live Remotive remote jobs |
+| `PORT` | `8000` | server port |

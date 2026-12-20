@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CareerPilot · one AI agent for jobs, CVs, interviews &amp; salary</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">CP</div>
+      <div>
+        <h1>CareerPilot</h1>
+        <p>Jobs, CVs, interviews and salary in one chat, with the proof behind every answer</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn ghost small" id="reset" type="button">New chat</button>
+      <button class="btn ghost small" id="panel-btn" type="button" aria-expanded="false" aria-controls="panel">🔎 Agent details</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- CENTER: chat -->
+    <section class="panel chat">
+      <div class="asha" id="asha" data-state="idle">
+        <div class="asha-info">
+          <div class="asha-name">Asha <span class="pill muted">AI career guide</span></div>
+          <div class="asha-line" role="status">Ready when you are</div>
+        </div>
+        <div class="asha-body" data-asha="full"></div>
+        <div class="asha-actions">
+          <button class="btn" id="talk" type="button" aria-pressed="false">🎙️ Talk to Asha</button>
+          <div class="asha-opts">
+            <select id="voice-lang" aria-label="Language you speak in"><option value="en-IN">English / Hinglish</option><option value="hi-IN">हिंदी</option></select>
+            <button class="btn ghost small" id="voice" type="button" aria-pressed="false">🔇 Voice off</button>
+          </div>
+        </div>
+      </div>
+      <div id="messages" class="messages">
+        <div class="msg agent intro">
+          <div class="mini" data-asha></div>
+          <div class="bubble">
+            <p><strong>Namaste! I'm Asha, your AI career guide.</strong> I can go through your CV, find jobs that fit, practise interviews with you and check salaries. Type or just talk, in English, Hindi or Hinglish.</p>
+            <p>Attach your CV with 📎 and we'll start with that. Don't have it with you?</p>
+            <button class="btn ghost small" id="cv-sample" type="button">Use a sample CV (made-up person)</button>
+          </div>
+        </div>
+      </div>
+      <div class="chips" id="chips">
+        <button data-q="Review my CV and tell me the top 3 fixes">Review my CV</button>
+        <button data-q="Find python backend jobs in Bengaluru that fit my CV">Find jobs for me</button>
+        <button data-q="How well do I match JOB-101? What am I missing?">Match JOB-101</button>
+        <button data-q="What salary should I expect as a backend engineer in Pune with my experience?">Salary check</button>
+        <button data-q="Start a mock interview for JOB-101">Mock interview</button>
+        <button data-q="Rewrite my weakest CV bullet without inventing numbers">Fix a bullet</button>
+        <button data-q="Apply to JOB-101 with a short cover note">Apply to JOB-101</button>
+      </div>
+      <form id="composer" class="composer">
+        <div id="attached" class="attached" hidden></div>
+        <input type="file" id="cv-file" accept=".pdf,.txt,.md" hidden />
+        <button class="btn ghost icon" id="attach" type="button" aria-label="Attach your CV" title="Attach your CV (PDF or TXT, max 3 MB)">📎</button>
+        <textarea id="input" rows="1" placeholder="Message Asha…"></textarea>
+        <button class="btn ghost icon" id="mic" type="button" aria-label="Talk to Asha" title="Talk to Asha">🎙️</button>
+        <button class="btn" id="send" type="submit">Send</button>
+      </form>
+    </section>
+
+    <!-- Details: saved facts, applications, live trace -->
+    <aside class="panel right" id="panel" aria-label="Agent details">
+      <div class="badges" id="badges">
+        <span class="badge" id="b-llm">LLM: …</span>
+        <span class="badge" id="b-trace">Tracing: …</span>
+        <span class="badge" id="b-eval">Evals: …</span>
+      </div>
+      <details class="fold" open>
+        <summary>Applications <span id="app-count" class="pill muted">0</span></summary>
+        <ul id="apps" class="apps"><li class="muted">No applications yet.</li></ul>
+      </details>
+      <details class="fold">
+        <summary>What Asha remembers</summary>
+        <dl id="profile" class="kv"></dl>
+      </details>
+      <h2>Agent steps</h2>
+      <div id="trace" class="trace"><p class="muted tiny">Send a message and each step will show up here.</p></div>
+    </aside>
+  </main>
+
+  <template id="tpl-approval">
+    <div class="approval">
+      <div class="approval-h">Your approval needed <span class="pill warn">nothing sent yet</span></div>
+      <div class="approval-job"></div>
+      <label class="tiny muted">Cover note. Change anything you like.</label>
+      <textarea class="approval-note" rows="5"></textarea>
+      <div class="approval-check tiny"></div>
+      <div class="approval-actions">
+        <button class="btn ok">Approve</button>
+        <button class="btn ghost no">Reject</button>
+      </div>
+    </div>
+  </template>
+
+  <script src="/static/avatar.js"></script>
+  <script src="/static/app.js"></script>
+  <script src="/static/voice.js"></script>
+</body>
+</html>

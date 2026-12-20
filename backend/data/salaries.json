@@ -1,0 +1,28 @@
+{
+  "_note": "ILLUSTRATIVE salary benchmark for the hackathon demo, in INR lakhs per annum (LPA), fixed pay. Not survey data. Replace 'source' and the numbers with a real dataset (your own survey, a licensed report, or a public government dataset) before real use. The agent always shows this source label and never invents numbers outside this table.",
+  "source": "CareerPilot demo benchmark v1 (illustrative, Dec 2026)",
+  "currency": "INR LPA",
+  "bands": ["0-1", "2-4", "5-8", "9+"],
+  "roles": {
+    "backend engineer":        {"aliases": ["backend developer", "python developer", "java developer", "software engineer", "sde", "java backend developer"], "p25": [4.5, 10, 20, 34], "median": [6, 14, 26, 42], "p75": [8, 19, 33, 55]},
+    "frontend developer":      {"aliases": ["react developer", "frontend engineer", "ui developer", "web developer"], "p25": [3.5, 8, 16, 28], "median": [5, 11, 21, 35], "p75": [7, 15, 27, 45]},
+    "full stack developer":    {"aliases": ["mern developer", "full stack engineer", "fullstack developer"], "p25": [4, 9, 18, 30], "median": [5.5, 12.5, 23, 38], "p75": [7.5, 17, 30, 48]},
+    "data analyst":            {"aliases": ["business intelligence analyst", "bi analyst", "mis analyst"], "p25": [3.5, 6, 11, 18], "median": [4.5, 8, 14, 23], "p75": [6, 11, 18, 30]},
+    "data scientist":          {"aliases": ["ml scientist", "applied scientist"], "p25": [6, 12, 22, 36], "median": [8, 17, 29, 46], "p75": [11, 23, 38, 60]},
+    "machine learning engineer": {"aliases": ["ml engineer", "ai engineer", "llm engineer", "ai engineer (llm apps)"], "p25": [6.5, 14, 25, 40], "median": [9, 19, 33, 52], "p75": [12, 26, 43, 68]},
+    "devops engineer":         {"aliases": ["site reliability engineer", "sre", "cloud engineer", "platform engineer"], "p25": [4.5, 10, 19, 32], "median": [6, 14, 25, 40], "p75": [8, 19, 32, 52]},
+    "android developer":       {"aliases": ["mobile developer", "kotlin developer", "ios developer"], "p25": [4, 9.5, 18, 30], "median": [5.5, 13, 24, 37], "p75": [7.5, 18, 31, 47]},
+    "qa engineer":             {"aliases": ["qa automation engineer", "test engineer", "sdet", "software tester"], "p25": [3, 6, 11, 18], "median": [4, 8.5, 15, 24], "p75": [5.5, 12, 20, 31]},
+    "product manager":         {"aliases": ["associate product manager", "apm", "product owner"], "p25": [8, 15, 26, 42], "median": [11, 20, 34, 55], "p75": [14, 27, 45, 72]},
+    "ui/ux designer":          {"aliases": ["product designer", "ux designer", "ui designer"], "p25": [3, 6.5, 12, 20], "median": [4.5, 9, 16, 26], "p75": [6, 13, 22, 34]},
+    "business analyst":        {"aliases": ["ba", "functional analyst"], "p25": [4, 7, 12, 19], "median": [5, 9.5, 15.5, 24], "p75": [6.5, 13, 20, 31]},
+    "digital marketing executive": {"aliases": ["digital marketer", "seo executive", "marketing executive", "growth marketer"], "p25": [2.5, 4, 7, 12], "median": [3.2, 5.5, 9.5, 16], "p75": [4.2, 7.5, 13, 22]},
+    "hr generalist":           {"aliases": ["hr executive", "recruiter", "talent acquisition", "hr manager"], "p25": [2.8, 5, 8.5, 14], "median": [3.6, 6.5, 11, 18], "p75": [4.8, 9, 15, 24]},
+    "cloud support associate": {"aliases": ["technical support engineer", "it support", "support engineer"], "p25": [2.8, 4.5, 7.5, 12], "median": [3.6, 6, 9.5, 15], "p75": [4.5, 8, 12.5, 19]}
+  },
+  "city_multiplier": {
+    "bengaluru": 1.0, "bangalore": 1.0, "hyderabad": 0.95, "pune": 0.92, "mumbai": 1.0, "gurugram": 0.98, "gurgaon": 0.98,
+    "delhi": 0.95, "noida": 0.92, "chennai": 0.9, "kolkata": 0.8, "ahmedabad": 0.8, "jaipur": 0.75, "indore": 0.72,
+    "chandigarh": 0.78, "kochi": 0.78, "remote": 0.95
+  }
+}

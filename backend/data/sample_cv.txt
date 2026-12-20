@@ -1,0 +1,25 @@
+Riya Sharma
+Pune, India | riya.sharma.demo@example.com | +91-90000-00000 | github.com/riya-demo
+
+SUMMARY
+Backend developer with 4 years of experience building REST APIs in Python and Django for e-commerce and payments.
+
+EXPERIENCE
+Software Engineer, CartNest (Pune) — Jul 2024 to Present
+- Built order and refund APIs in Django REST Framework serving 40,000 orders per day.
+- Reduced checkout API latency from 900 ms to 350 ms by adding Redis caching and query indexes in PostgreSQL.
+- Containerised 6 services with Docker and set up GitHub Actions CI.
+- Worked on payment gateway integration.
+
+Associate Developer, BrightApps (Remote) — Jan 2022 to Jun 2023
+- Wrote Python scripts to automate weekly sales reports.
+- Helped the team with bug fixes in a React admin panel.
+
+SKILLS
+Python, Django, Django REST Framework, PostgreSQL, Redis, Docker, Git, GitHub Actions, Linux, basic React, SQL
+
+EDUCATION
+B.Tech in Computer Science, 2021
+
+PROJECTS
+Expense Splitter — Flask app with JWT auth, deployed on Render.
