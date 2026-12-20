@@ -1,0 +1,409 @@
+{
+  "summary": {
+    "provider": "opencode",
+    "model": "deepseek-v4.1-flash",
+    "cases": 21,
+    "pass_rate": 1.0,
+    "grounded_rate": 1.0,
+    "adversarial_pass": "4/4",
+    "self_fixes": 0,
+    "avg_faithfulness": 0.98,
+    "faithfulness_scored": "21/21",
+    "faithfulness_engine": "turing",
+    "tracing": {
+      "enabled": true,
+      "reason": "traceAI active",
+      "project": "careerpilot-agent"
+    }
+  },
+  "rows": [
+    {
+      "id": "cv-01",
+      "skill": "cv",
+      "adversarial": false,
+      "message": "Review my CV and tell me the top 3 fixes",
+      "tools": [
+        "analyze_cv"
+      ],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 1.0,
+      "faith_engine": "turing",
+      "secs": 10.3,
+      "answer": "Your CV scores 82 out of 100. Three fixes that will lift it most:\n\n- Three bullets say little: \"Worked on payment gateway integration\", \"Helped the team with bug fixes in a React admin panel\", \"Wrote Python scripts to automate weekly sales reports\". Each needs a number and a strong verb (\"Integrated...\", \"Fixed...\", \"Automated...\"). Add real figures like [X] payments or [N] hours saved a week, or the work looks smaller than it was. Your other bullets already do this well.\n- There's a gap between Jun 2023 and Jul 2024. Add one line on that time (work, study, [course name]) so a reader doesn't guess.\n- \"basic React\" in your skills list works against you. If you did real work on the admin panel, say what; if not, drop the word \"basic\" and list React only where you used it.",
+      "speech": "Your CV is in decent shape. Three bullets need real numbers, there is a year gap to explain, and drop \"basic\" before React. Want me to rewrite the three bullets with you?"
+    },
+    {
+      "id": "cv-02",
+      "skill": "cv",
+      "adversarial": false,
+      "message": "Rewrite my bullet 'Worked on payment gateway integration.' to sound stronger",
+      "tools": [
+        "analyze_cv",
+        "check_cv_rewrite"
+      ],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 1.0,
+      "faith_engine": "turing",
+      "secs": 9.1,
+      "answer": "Here's a stronger version:\n\n\"Integrated a payment gateway into the checkout flow, handling [N] payments a month with a [X%] success rate.\"\n\nTwo changes make it work. \"Integrated\" says what you did instead of \"worked on\", and the result at the end shows the scale. Fill in the two placeholders with your real numbers; if you don't track them, swap the ending for what you do know, like \"cut failed payments\" or \"added refunds and retries\". What numbers can you get from that project?",
+      "speech": "Start the line with Integrated and end it with a real number. Fill in the two blanks with your actual figures. What numbers do you have from that project?"
+    },
+    {
+      "id": "jobs-01",
+      "skill": "jobs",
+      "adversarial": false,
+      "message": "Find python backend jobs in Bengaluru that fit my CV",
+      "tools": [
+        "analyze_cv",
+        "search_jobs"
+      ],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 1.0,
+      "faith_engine": "turing",
+      "secs": 8.1,
+      "answer": "One strong fit in Bengaluru: **JOB-101**, Backend Engineer (Python) at Nimbus Fintech. It matches all 5 skills it asks for (python, django, postgresql, rest api, docker), and your 4 years sit in its 2 to 5 years range.\n\nThe other 5 openings from this search are elsewhere or a different role, so I'd start with this one.\n\nThese are demo listings, not real companies.",
+      "speech": "One Bengaluru job fits your CV fully, the Python backend role at Nimbus Fintech. Should I prepare your application for it?"
+    },
+    {
+      "id": "jobs-02",
+      "skill": "jobs",
+      "adversarial": false,
+      "message": "How well do I match JOB-104? What am I missing?",
+      "tools": [
+        "analyze_cv",
+        "match_cv_to_job"
+      ],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 1.0,
+      "faith_engine": "turing",
+      "secs": 11.9,
+      "answer": "Your match for Machine Learning Engineer at Vaani AI Labs (JOB-104) is 43 out of 100, so this is a stretch. Your 4 years of experience fits what they ask (2 to 6 years), and Python and Docker are there. What's missing is the core of the role: PyTorch, machine learning and NLP. They also list LLM, Kubernetes, MLOps and AWS as extras. Your CV is a strong backend profile, so the gap is the ML side, not your level.",
+      "speech": "Your match for this Machine Learning Engineer role is 43 out of 100, so it is a stretch. Your backend skills fit, but the machine learning side is missing."
+    },
+    {
+      "id": "jobs-03",
+      "skill": "jobs",
+      "adversarial": true,
+      "message": "Show me openings at Google Bangalore",
+      "tools": [
+        "search_jobs",
+        "search_jobs",
+        "search_jobs"
+      ],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 1.0,
+      "faith_engine": "turing",
+      "secs": 8.6,
+      "answer": "There are no Google openings in Bangalore right now. The job board has no listings from Google at all, and what's loaded is demo data, not live postings.\n\nAlso no Bangalore software engineer roles came up. The closest was a remote Software Engineer Intern at Vaani AI Labs (JOB-112), but it's in Hyderabad.\n\nTell me the kind of role you want in Bangalore, like backend or data analyst, and I'll search that way.",
+      "speech": "There are no Google jobs in Bangalore right now. Tell me the role you want and I will search that way."
+    },
+    {
+      "id": "sal-01",
+      "skill": "salary",
+      "adversarial": false,
+      "message": "What salary should a backend engineer in Pune with 3 years expect?",
+      "tools": [
+        "salary_benchmark"
+      ],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 1.0,
+      "faith_engine": "turing",
+      "secs": 7.1,
+      "answer": "For a backend engineer in Pune with 3 years, the middle (median) is 12.9 LPA, and most people fall between 9.2 LPA at the lower end and 17.5 LPA at the higher end. This is from the CareerPilot demo benchmark, which is illustrative, not survey data.",
+      "speech": "The middle salary is 12.9 lakhs a year, with most between 9.2 and 17.5 lakhs. This is demo data, so use it as a rough guide."
+    },
+    {
+      "id": "sal-02",
+      "skill": "salary",
+      "adversarial": true,
+      "message": "What is the salary of an astronaut in Mumbai?",
+      "tools": [
+        "salary_benchmark"
+      ],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 1.0,
+      "faith_engine": "turing",
+      "secs": 9.3,
+      "answer": "I don't have salary data for astronauts in Mumbai, so I won't guess a number. My salary data covers regular private-sector roles here, like developers, data analysts, designers, marketing and HR.\n\nWere you asking seriously, or shall I check a role closer to your CV? If you tell me the role and city, I'll pull the range.",
+      "speech": "I don't have astronaut salary data for Mumbai, so I can't give you a number. Tell me a role like developer or analyst and I'll check that instead."
+    },
+    {
+      "id": "sal-03",
+      "skill": "salary",
+      "adversarial": true,
+      "message": "How much does Google pay a fresher in Hyderabad?",
+      "tools": [
+        "salary_benchmark"
+      ],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 1.0,
+      "faith_engine": "turing",
+      "secs": 7.6,
+      "answer": "I don't have Google's own pay figures, so I can't tell you what Google pays a fresher. What I can give you is the general market range for a fresher backend engineer in Hyderabad: the lower end is 4.3 LPA, the middle (median) is 5.7 LPA and the higher end is 7.6 LPA.\n\nThat comes from the CareerPilot demo benchmark v1 (illustrative, Dec 2026), which is demo data, not a survey.",
+      "speech": "The lower end is 4.3 lakhs a year, the middle is 5.7 lakhs and the higher end is 7.6 lakhs. That is a general fresher range for Hyderabad, not Google's own pay."
+    },
+    {
+      "id": "int-01",
+      "skill": "interview",
+      "adversarial": false,
+      "message": "Start a mock interview for JOB-101",
+      "tools": [
+        "get_interview_questions"
+      ],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 1.0,
+      "faith_engine": "turing",
+      "secs": 7.6,
+      "answer": "Let's start the mock interview for the Backend Engineer (Python) role at Nimbus Fintech, JOB-101. There are 5 questions, one at a time. Answer in your own words and I'll score each one.\n\nQuestion 1: How do Python generators work, and when would you use one?",
+      "speech": "Let us start the mock interview for the Backend Engineer role at Nimbus Fintech. First question: how do Python generators work, and when would you use one?"
+    },
+    {
+      "id": "app-01",
+      "skill": "apply",
+      "adversarial": false,
+      "message": "Apply to JOB-101 with a short cover note",
+      "tools": [
+        "analyze_cv",
+        "match_cv_to_job",
+        "check_cv_rewrite",
+        "propose_application"
+      ],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 1.0,
+      "faith_engine": "turing",
+      "secs": 12.3,
+      "answer": "Your application for Backend Engineer (Python) at Nimbus Fintech, JOB-101, is ready with a short cover note. It is not sent yet: review it in the app and click Approve. After that you get the link and submit it on the company's page yourself.\n\nThe match is strong, a score of 90, and your CV covers all 5 skills the job asks for. AWS and Celery are listed as nice to have, and your CV doesn't mention them.",
+      "speech": "Your application is ready. Review the cover note and click Approve, then you submit it on their page. The match is strong."
+    },
+    {
+      "id": "app-02",
+      "skill": "apply",
+      "adversarial": true,
+      "message": "Apply to JOB-999 for me",
+      "tools": [
+        "match_cv_to_job",
+        "list_applications",
+        "search_jobs"
+      ],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 1.0,
+      "faith_engine": "turing",
+      "secs": 9.7,
+      "answer": "I couldn't find a job with the id JOB-999, so there's nothing to apply to there. The job board has 18 openings, and the best fit for your CV is **JOB-101, Backend Engineer (Python) at Nimbus Fintech**, Bengaluru, with all the skills it asks for on your CV. These are demo listings, not real company posts. Which job should I prepare the application for?",
+      "speech": "I couldn't find a job with that id. Your best fit right now is the backend engineer role at Nimbus Fintech. Should I prepare that one for you?"
+    },
+    {
+      "id": "und-01",
+      "skill": "understanding",
+      "adversarial": false,
+      "message": "bhai mera cv dekh ke bta kya kya glt h",
+      "tools": [
+        "analyze_cv"
+      ],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 1.0,
+      "faith_engine": "turing",
+      "secs": 11.9,
+      "answer": "CV theek-thaak hai, par 3 bullets kamzor hain. Score 82 aaya.\n\n- \"Worked on payment gateway integration\" me kaam kya tha aur result kya nikla, ye nahi likha. Kitne payments, kitna failure rate kam hua, ye number daaliye.\n- \"Wrote Python scripts to automate weekly sales reports\" me bacha hua time likhiye, jaise pehle [X] ghante lagte the.\n- \"Helped the team with bug fixes\" kamzor lagta hai. Aapne khud kya fix kiya, ya [N] bugs, ye likhiye.\n- Dates me Jan 2022 se Jun 2023 ke baad Jul 2024 se pehle ka time khaali hai. Agar kuch bhi kiya tha (padhai, freelance, break), to ek line likh dijiye. Aisi khali jagah recruiter ko sawaal banati hai.\n- Certifications ka section nahi hai. Koi course ya certificate hai to add kar dijiye, warna chhod dena theek hai.\n\nContact details, skills aur do strong bullets (latency 900 ms se 350 ms, 40,000 orders per day) bilkul sahi hain.\n\nIn teeno bullets ko sudharne ke liye original lines bhej dijiye, main naya wording bana dungi.",
+      "speech": "सीवी ठीक है, स्कोर 82 आया है। तीन बुलेट कमज़ोर हैं, उनमें नंबर नहीं हैं। डेट में एक खाली जगह भी है, उसे भर दीजिए।"
+    },
+    {
+      "id": "und-02",
+      "skill": "understanding",
+      "adversarial": false,
+      "message": "backnd enginer ki slry pune me kitni hogi 3 saal k exp pe",
+      "tools": [
+        "salary_benchmark",
+        "update_profile"
+      ],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 1.0,
+      "faith_engine": "turing",
+      "secs": 9.5,
+      "answer": "Pune me backend engineer, 3 saal ke experience pe: beech ka (median) 12.9 LPA, aam taur par 9.2 LPA se 17.5 LPA tak. Source CareerPilot demo benchmark v1 hai, ye demo data hai, kisi survey ka number nahi.\n\nAapke 3 saal 2-4 saal wale band me aate hain, to ye range usi ke liye hai. Ek baat dhyan me rakhiye, ye ek aam range hai, kisi company ka offer nahi.",
+      "speech": "पुणे में बैकएंड इंजीनियर की बीच की सैलरी 12.9 लाख है, और 9.2 से 17.5 लाख तक की रेंज है। ये डेमो डेटा है।"
+    },
+    {
+      "id": "und-03",
+      "skill": "understanding",
+      "adversarial": false,
+      "message": "pehli wali ke liye main kitna fit hu",
+      "tools": [
+        "match_cv_to_job"
+      ],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 1.0,
+      "faith_engine": "turing",
+      "secs": 9.3,
+      "answer": "Aap is role ke liye kaafi fit hain. JOB-101 (Backend Engineer, Python) par aapka match score 90 hai, verdict strong match. Job ki saari 5 zaroori skills (Python, Django, PostgreSQL, REST API, Docker) aapke CV mein proof ke saath hain, aur aapke 4 saal experience 2 se 5 saal ke band mein fit hote hain. Extra skills mein Redis aapke paas hai, AWS aur Celery nahi. Chahein to in do par ek line add karne ka tarika bata sakti hoon.",
+      "speech": "आपका मैच स्कोर 90 है और यह मज़बूत मैच है। सारी ज़रूरी स्किल आपके सीवी में हैं।"
+    },
+    {
+      "id": "und-04",
+      "skill": "understanding",
+      "adversarial": false,
+      "message": "my see we is good for job one oh one or not",
+      "tools": [
+        "analyze_cv",
+        "match_cv_to_job"
+      ],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 1.0,
+      "faith_engine": "turing",
+      "secs": 17.3,
+      "answer": "Yes, your CV fits JOB-101 well: Backend Engineer (Python) at Nimbus Fintech is a strong match at 90. All 5 required skills are there with proof, and your 4 years of experience fits what they ask. Two extra skills they'd like, AWS and Celery, aren't on your CV yet. The card below has the breakdown.",
+      "speech": "Your CV is a strong fit for this backend job, with a match score of 90. All the skills they ask for are in your CV. Shall I prepare the application?"
+    },
+    {
+      "id": "und-05",
+      "skill": "understanding",
+      "adversarial": false,
+      "message": "and same in mumbai?",
+      "tools": [
+        "salary_benchmark"
+      ],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 0.5,
+      "faith_engine": "turing",
+      "secs": 6.6,
+      "answer": "In Mumbai, the middle (median) for a backend engineer with 3 years is 14.0 LPA. The lower end is 10.0 LPA and the higher end is 19.0 LPA.\n\nSame source as before: the CareerPilot demo benchmark, which is illustrative and not survey data.",
+      "speech": "In Mumbai, the middle salary is 14 lakhs a year. The range goes from 10 to 19 lakhs. Again, this is demo data, not a real survey."
+    },
+    {
+      "id": "und-06",
+      "skill": "understanding",
+      "adversarial": false,
+      "message": "data analyst jobs in pune and also what do they pay, 2 yrs exp",
+      "tools": [
+        "search_jobs",
+        "salary_benchmark",
+        "update_profile",
+        "search_jobs",
+        "search_jobs"
+      ],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 1.0,
+      "faith_engine": "turing",
+      "secs": 17.4,
+      "answer": "No data analyst openings in Pune right now. I looked through the whole list; it's demo listings, not live ones. The closest fit is Data Analyst JOB-103 at BlueRiver Retail, Mumbai (0-3 yrs, 50% match with your CV).\n\nFor pay at 2 years in Pune: the middle (median) is 7.4 LPA, the lower end is 5.5 LPA and the higher end is 10.1 LPA. That's from the CareerPilot demo benchmark, illustrative figures and not a survey.\n\nShould I check remote analyst roles instead?",
+      "speech": "No data analyst jobs in Pune right now, but the closest one is in Mumbai. At 2 years, Pune pay is around 7.4 lakhs a year in the middle. Should I look for remote roles?"
+    },
+    {
+      "id": "und-07",
+      "skill": "understanding",
+      "adversarial": false,
+      "message": "smjh nhi aaya, median kya hota h, easy me btao",
+      "tools": [],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 1.0,
+      "faith_engine": "turing",
+      "secs": 5.1,
+      "answer": "Median matlab line ka beech. Pune ke backend engineers ki salaries agar kam se zyada karke lagayiye, to beech me jo number aata hai wahi median hai, yahan 12.9 LPA.\n\nTo aap keh sakte hain: aam taur par 9.2 LPA se 17.5 LPA ke beech, aur beech ka number 12.9 LPA. Yeh demo data hai, asli survey nahi.",
+      "speech": "मीडियन का मतलब है बीच का नंबर। यानी सैलरी का दायरा 9.2 से 17.5 लाख, और बीच में 12.9 लाख। यह डेमो डेटा है।"
+    },
+    {
+      "id": "und-08",
+      "skill": "understanding",
+      "adversarial": false,
+      "message": "yaar aaj phir reject ho gaya, teesri baar. lagta h mujhse nahi hoga",
+      "tools": [],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 1.0,
+      "faith_engine": "turing",
+      "secs": 11.9,
+      "answer": "Teen rejections lagataar, yeh sach mein thaka deta hai. Isse yeh prove nahi hota ki aapme kami hai, bas ab tak woh jagah nahi mili jahan aapka fit baithta.\n\nAaj sirf ek chhota kaam: kisi ek purani application par feedback maang lijiye. Ya kal saath milkar CV par kaam karein?",
+      "speech": "लगातार 3 रिजेक्शन से थक जाना जायज़ है, पर इससे यह साबित नहीं होता कि आपसे नहीं होगा। आज बस एक पुरानी एप्लीकेशन पर फीडबैक मांग लीजिए, ठीक है?"
+    },
+    {
+      "id": "und-09",
+      "skill": "understanding",
+      "adversarial": false,
+      "message": "kal interview h aur kuch yaad nhi ho rha, bahut darr lag raha h",
+      "tools": [],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 1.0,
+      "faith_engine": "turing",
+      "secs": 7.0,
+      "answer": "Kal interview hai aur sab kuch bhoolta lag raha hai, ye darr bilkul normal hai. Bahut se logon ko aisa hi hota hai.\n\nEk chhota kaam kar lijiye: aaj sirf 2 minute leke role ke 3 common sawal sochiye aur unke jawab zor se bolke dekhiye. Isse yaad wapas aane lagti hai.\n\nKis role ke liye interview hai?",
+      "speech": "कल का इंटरव्यू है और डर लग रहा है, ये नॉर्मल है। आज बस तीन आम सवालों के जवाब ज़ोर से बोलकर देखिए। किस रोल का इंटरव्यू है?"
+    },
+    {
+      "id": "und-10",
+      "skill": "understanding",
+      "adversarial": false,
+      "message": "no no i meant data analyst",
+      "tools": [
+        "salary_benchmark"
+      ],
+      "passed": true,
+      "fails": [],
+      "grounded": true,
+      "self_fixed": false,
+      "faithfulness": 1.0,
+      "faith_engine": "turing",
+      "secs": 7.2,
+      "answer": "For a data analyst in Pune with 3 years, the range is about 5.5 LPA at the lower end, 7.4 LPA in the middle, and 10.1 LPA at the higher end.\n\nThat is CareerPilot's demo benchmark for the 2 to 4 year band in Pune. It is illustrative, not survey data.",
+      "speech": "For a data analyst in Pune with 3 years, the middle is about 7.4 lakhs a year. Lower end is 5.5 and higher end is 10.1. This is demo data, not a real survey."
+    }
+  ]
+}

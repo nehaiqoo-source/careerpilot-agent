@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 import re
 import sys
 import time
@@ -28,6 +29,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from dotenv import load_dotenv  # noqa: E402
 
+os.environ["LIVE_JOBS"] = "0"  # the demo board, so results can be repeated
 load_dotenv(ROOT / ".env")
 
 import tracing  # noqa: E402

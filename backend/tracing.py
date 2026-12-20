@@ -51,7 +51,8 @@ def init_tracing() -> dict:
         _tracer = _provider.get_tracer("careerpilot")
         STATUS.update(enabled=True, reason="traceAI active", project=project)
     except Exception as exc:
-        STATUS.update(enabled=False, reason=f"tracing init failed: {exc}")
+        STATUS.update(enabled=False, reason="tracing could not start, see the server log")
+        print("[tracing] init failed:", type(exc).__name__)
     return STATUS
 
 

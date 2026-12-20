@@ -14,8 +14,7 @@ import uuid
 from datetime import date
 from typing import Any, Dict, List, Optional
 
-import httpx
-
+import livejobs
 from memory import DATA_DIR, Session
 
 JOBS = json.loads((DATA_DIR / "jobs.json").read_text())["jobs"]
@@ -187,30 +186,111 @@ def update_profile(s: Session, **facts: Any) -> Dict[str, Any]:
     return {"saved": changed, "profile": s.profile}
 
 
-def _remotive(query: str, limit: int) -> List[Dict[str, Any]]:
-    if os.getenv("LIVE_JOBS", "0") != "1" or not query:
-        return []
-    try:
-        r = httpx.get("https://remotive.com/api/remote-jobs", params={"search": query, "limit": limit}, timeout=6)
-        r.raise_for_status()
-        out = []
-        for j in r.json().get("jobs", [])[:limit]:
-            desc = re.sub(r"<[^>]+>", " ", j.get("description", ""))
-            out.append({
-                "id": f"REM-{j['id']}", "title": j.get("title"), "company": j.get("company_name"),
-                "location": j.get("candidate_required_location") or "Remote", "remote": True,
-                "salary_text": j.get("salary") or "not listed", "url": j.get("url"),
-                "required_skills": list(find_skills(desc + " " + " ".join(j.get("tags", []))).keys())[:8],
-                "source": "Remotive public API (live)", "posted": (j.get("publication_date") or "")[:10],
-            })
-        return out
-    except Exception as exc:
-        return [{"error": f"live job source unavailable: {exc}"}]
+# what people type -> other words job titles use for it
+_ALSO = {"sde": ["software", "sde"], "swe": ["software"], "tester": ["qa", "test", "sdet"], "testing": ["qa", "test", "sdet"], "qa": ["qa", "test", "sdet", "quality"],
+         "ml": ["machine learning", "ml"], "ai": ["ai", "machine learning"], "hr": ["hr", "human resources", "recruiter", "talent", "people"],
+         "recruiter": ["recruiter", "talent"], "ui": ["ui", "designer", "design"], "ux": ["ux", "designer", "design"], "design": ["design", "designer"],
+         "designer": ["designer", "design"], "analysts": ["analyst"], "accountant": ["accountant", "accounting", "accounts"], "accounts": ["accounts", "accounting", "accountant"],
+         "support": ["support", "success"], "writer": ["writer", "content", "copywriter"], "content": ["content", "writer"], "fullstack": ["fullstack"], "devops": ["devops", "sre", "site reliability"]}
+_FILLER = {"job", "jobs", "role", "roles", "for", "in", "at", "the", "and", "of", "with", "developer", "engineer", "engineers", "developers", "opening", "openings",
+           "fresher", "freshers", "entry", "level", "remote", "india", "live", "real"}
+_JUNIOR_RX = re.compile(r"\b(intern|internship|trainee|graduate|fresher|junior|entry.level|associate|apprentice)\b", re.I)
+_SENIOR_RX = re.compile(r"\b(senior|sr\.?|staff|principal|lead|manager|director|head|vp|architect)\b", re.I)
 
 
-def search_jobs(s: Session, query: str = "", location: str = "", remote_only: bool = False, limit: int = 5) -> Dict[str, Any]:
+def _years_text(job: Dict[str, Any]) -> str:
+    lo, hi = job.get("exp_min"), job.get("exp_max")
+    if lo is None:
+        return "experience not stated"
+    return f"{lo}-{hi} yrs" if hi is not None else f"{lo}+ yrs"
+
+
+def _exp_fit(job: Dict[str, Any], years: Any) -> float:
+    lo, hi = job.get("exp_min"), job.get("exp_max")
+    if not isinstance(years, (int, float)) or lo is None:
+        return 0.7 if lo is None else 1.0
+    if years < lo:
+        return max(0.0, 1 - (lo - years) / 3)
+    return 0.6 if hi is not None and years > hi + 3 else 1.0
+
+
+def _one_spelling(text: str) -> str:
+    return re.sub(r"\bfull[ -]stack\b", "fullstack", text.replace("back-end", "backend").replace("back end", "backend").replace("front-end", "frontend").replace("front end", "frontend"))
+
+
+def _search_live(query: str, location: str, remote_only: bool, cv_skills: set, years: Any) -> List[tuple]:
+    low = _one_spelling((query or "").lower())
+    fresher = bool(re.search(r"\b(fresher|freshers|entry.level|intern|internship)\b", low))
+    named = {j["company"] for j in livejobs.JOBS if len(j["company"]) > 2 and _contains(low, j["company"].lower())}  # "jobs at Paytm"
+    for c in named:
+        low = low.replace(c.lower(), " ")
+    q_skills = set(find_skills(low))
+    words = {w for w in re.findall(r"[a-z0-9+#./-]+", low) if len(w) > 1 and w not in _FILLER}
+    if not words and not named and re.search(r"developer|engineer", low):
+        words = {"software"}
+    more_than_skills = any(not find_skills(w) for w in words)
+    loc = (location or "").lower().strip()
+    remote_only = remote_only or loc == "remote"
+    city = livejobs.city_name(loc).lower()
+    if loc in ("remote", "any", "anywhere", "india", ""):
+        loc = ""
+    rows = []
+    for j in livejobs.JOBS:
+        if named and j["company"] not in named:
+            continue
+        if remote_only and not j["remote"]:
+            continue
+        in_city = not loc or (city or loc) in j["location"].lower()
+        if not in_city and not j["remote"]:
+            continue
+        title = _one_spelling(j["title"].lower())
+        req = set(j["required_skills"])
+        in_title = sum(any(_contains(title, a) for a in _ALSO.get(w, [w])) for w in words)
+        if (words or q_skills) and not in_title and (more_than_skills or not q_skills & req):
+            continue  # "python backend" needs one of the words in the title; plain "python" may match the skills
+        if fresher:
+            if _SENIOR_RX.search(title) or (j["exp_min"] or 0) > 1:
+                continue
+        overlap = cv_skills & req
+        fit = len(overlap) / len(req) if len(req) >= 2 else 0
+        exp = _exp_fit(j, 0 if fresher else years)
+        rank = 4 * in_title + 2 * len(q_skills & req) + (5 * fit if cv_skills else 0) + 3 * exp + (5 if loc and in_city else 0) \
+            + (4 if fresher and (_JUNIOR_RX.search(title) or j["exp_min"] is not None) else 0) \
+            + (3 if len(words) > 1 and in_title == len(words) else 0) \
+            - (2.5 if not isinstance(years, (int, float)) and _SENIOR_RX.search(title) and not _SENIOR_RX.search(low) else 0)
+        rows.append((rank, j["posted"] or "", j, overlap, fit))
+    rows.sort(key=lambda r: (r[0], r[1]), reverse=True)
+    return rows
+
+
+def _one_company_twice(rows: List[tuple]) -> List[tuple]:
+    """At most two jobs per company near the top, so one big employer doesn't fill the list."""
+    seen: Dict[str, int] = {}
+    first, rest = [], []
+    for r in rows:
+        c = r[2]["company"]
+        seen[c] = seen.get(c, 0) + 1
+        (first if seen[c] <= 2 else rest).append(r)
+    return first + rest
+
+
+def search_jobs(s: Session, query: str = "", location: str = "", remote_only: bool = False, limit: int = 8, page: int = 1) -> Dict[str, Any]:
     cv_skills = set(find_skills(s.cv_text).keys()) if s.cv_text else set()
     years = estimate_experience(s.cv_text)["years"] if s.cv_text else s.profile.get("years_experience")
+    limit, page = max(1, min(int(limit or 8), 10)), max(1, int(page or 1))
+    live = _one_company_twice(_search_live(query, location, remote_only, cv_skills, years))
+    if live:
+        shown = live[(page - 1) * limit: page * limit]
+        jobs = [{
+            "id": j["id"], "title": j["title"], "company": j["company"], "location": j["location"], "remote": j["remote"],
+            "experience": _years_text(j), "salary_range_lpa": None, "salary_text": j["salary_text"] or "not listed by the company",
+            "required_skills": j["required_skills"], "cv_skill_overlap": sorted(overlap), "skill_fit_pct": round(fit * 100) if cv_skills else None,
+            "posted": j["posted"], "url": j["url"], "source": j["source"], "live": True,
+        } for _, _, j, overlap, fit in shown]
+        return {"query": query, "location": location, "count": len(jobs), "total_found": len(live), "page": page, "jobs": jobs,
+                "list_updated": livejobs.STATUS["updated"],
+                "note": "These are real openings. required_skills are skills named in the post. Only these listings exist for you: do not mention any job, company or salary not listed here. "
+                        + ("Call again with the next page if the user wants more." if len(live) > page * limit else "There are no more pages.")}
     q_words = [w for w in re.findall(r"[a-z0-9+#./]+", (query or "").lower()) if len(w) > 1 and w not in {"job", "jobs", "role", "roles", "for", "in", "the", "and", "developer", "engineer"}]
     q_skills = set(find_skills(query or "").keys())
     loc = (location or "").lower().strip()
@@ -227,12 +307,7 @@ def search_jobs(s: Session, query: str = "", location: str = "", remote_only: bo
         req = set(j["required_skills"])
         overlap = cv_skills & req
         skill_fit = len(overlap) / len(req) if req else 0
-        exp_fit = 1.0
-        if isinstance(years, (int, float)):
-            if years < j["exp_min"]:
-                exp_fit = max(0.0, 1 - (j["exp_min"] - years) / 3)
-            elif years > j["exp_max"] + 3:
-                exp_fit = 0.6
+        exp_fit = _exp_fit(j, years)
         rank = (q_hit * 2 if q_words or q_skills else 0) + (skill_fit * 5 if cv_skills else 0) + exp_fit
         if (q_words or q_skills) and q_hit == 0:
             continue
@@ -244,10 +319,14 @@ def search_jobs(s: Session, query: str = "", location: str = "", remote_only: bo
             "posted": j["posted"], "source": "CareerPilot demo job board (fictional companies)",
         }))
     results.sort(key=lambda x: -x[0])
-    jobs = [r[1] for r in results[: max(1, min(int(limit or 5), 10))]]
-    live = _remotive(query, 3)
-    return {"query": query, "location": location, "count": len(jobs), "jobs": jobs, "live_jobs": live,
-            "note": "Only these listings exist. Do not mention any job, company or salary not listed here."}
+    jobs = [r[1] for r in results[(page - 1) * limit: page * limit]]
+    return {"query": query, "location": location, "count": len(jobs), "total_found": len(results), "page": page, "jobs": jobs,
+            "note": ("No real opening matched, so these are demo listings from made-up companies. Tell the user that. " if livejobs.JOBS and jobs else "") + "Only these listings exist. Do not mention any job, company or salary not listed here."}
+
+
+def _no_such_job(job_id: str) -> str:
+    return (f"Job '{job_id}' is not in the list. It may be closed. Search again to see open jobs." if livejobs.JOBS
+            else f"Job '{job_id}' not found. Valid ids: {', '.join(j['id'] for j in JOBS)}.")
 
 
 def _job_or_jd(job_id: str = "", jd_text: str = "") -> Optional[Dict[str, Any]]:
@@ -269,7 +348,10 @@ def match_cv_to_job(s: Session, job_id: str = "", jd_text: str = "") -> Dict[str
         return {"error": "No CV attached yet. Please attach it with the 📎 button in this chat, or paste its text."}
     job = _job_or_jd(job_id, jd_text)
     if not job:
-        return {"error": f"Job '{job_id}' not found. Valid ids: {', '.join(JOBS_BY_ID)}. Or pass jd_text."}
+        return {"error": _no_such_job(job_id) + " Or pass jd_text."}
+    if job.get("live") and len(job["required_skills"]) < 2:
+        return {"error": "This post names too few skills to score fairly. Compare it with the CV in words, without a score.",
+                "job": {k: job.get(k) for k in ("id", "title", "company", "location", "url")}, "post_text": job["description"]}
     cv_sk = find_skills(s.cv_text)
     req = [{"skill": k, "in_cv": k in cv_sk, "evidence": cv_sk.get(k)} for k in job["required_skills"]]
     nice = [{"skill": k, "in_cv": k in cv_sk, "evidence": cv_sk.get(k)} for k in job.get("nice_to_have", [])]
@@ -278,15 +360,18 @@ def match_cv_to_job(s: Session, job_id: str = "", jd_text: str = "") -> Dict[str
     nice_pct = sum(r["in_cv"] for r in nice) / len(nice) if nice else 0
     if years is None:
         exp_score, exp_note = 0.5, "could not find dated experience in CV"
+    elif job["exp_min"] is None:
+        exp_score, exp_note = 0.5, f"CV shows {years} yrs, the post doesn't say how many it wants"
     elif years < job["exp_min"]:
         exp_score, exp_note = max(0, 1 - (job["exp_min"] - years) / 3), f"{years} yrs vs required {job['exp_min']}+"
     else:
-        exp_score, exp_note = 1.0, f"{years} yrs meets {job['exp_min']}-{job['exp_max']} yrs"
+        exp_score, exp_note = 1.0, f"{years} yrs meets {_years_text(job)}"
     score = round(100 * (0.7 * req_pct + 0.15 * nice_pct + 0.15 * exp_score))
     verdict = "strong match" if score >= 75 else "possible match" if score >= 55 else "stretch"
     return {
         "call_it": f"{job['title']} ({job['id']})",  # how to name the job in the reply, id included
-        "job": {k: job.get(k) for k in ("id", "title", "company", "location", "salary_lpa")},
+        "job": {k: job.get(k) for k in ("id", "title", "company", "location", "salary_lpa", "url")},
+        **({"post_text": job["description"], "source": job["source"]} if job.get("live") else {}),
         "match_score": score, "verdict": verdict,
         "required_skills": req, "nice_to_have": nice,
         "missing_required": [r["skill"] for r in req if not r["in_cv"]],
@@ -439,19 +524,20 @@ def propose_application(s: Session, job_id: str, cover_note: str) -> Dict[str, A
     cover_note = tidy(cover_note)
     job = JOBS_BY_ID.get((job_id or "").upper())
     if not job:
-        return {"error": f"Unknown job id '{job_id}'. Valid: {', '.join(JOBS_BY_ID)}"}
+        return {"error": _no_such_job(job_id)}
     if any(a["job_id"] == job["id"] for a in s.applications):
         return {"error": f"Already applied to {job['id']}."}
     job_facts = f"{job['id']} {job['title']} {job['company']} {job['location']} " + " ".join(job["required_skills"] + job["nice_to_have"])
     check = check_cv_rewrite(s, job_facts, cover_note)
     aid = "ACT-" + uuid.uuid4().hex[:6].upper()
     action = {"action_id": aid, "type": "submit_application", "job_id": job["id"], "job_title": job["title"],
-              "company": job["company"], "cover_note": cover_note, "claim_check": check,
+              "company": job["company"], "url": job.get("url"), "cover_note": cover_note, "claim_check": check,
               "status": "awaiting_user_approval", "created": time.strftime("%Y-%m-%d %H:%M")}
     s.pending[aid] = action
     s.save()
     return {"status": "awaiting_user_approval", "action_id": aid,
-            "message": "Nothing has been sent. The user must click Approve in the UI.",
+            "message": "Nothing has been sent. The user must click Approve in the UI." + (
+                " After that the app gives them the link to the company's own page, where they submit it themselves." if job.get("live") else ""),
             "claim_check": check}
 
 
@@ -461,8 +547,9 @@ def resolve_action(s: Session, action_id: str, approve: bool, edited_note: Optio
         return {"error": "No such pending action."}
     if approve:
         app = {"job_id": act["job_id"], "job_title": act["job_title"], "company": act["company"],
-               "cover_note": edited_note or act["cover_note"], "status": "Applied",
-               "applied_on": time.strftime("%Y-%m-%d"), "next_step": "Follow up in 7 days if no reply"}
+               "cover_note": edited_note or act["cover_note"], "status": "Ready to submit" if act.get("url") else "Applied", "url": act.get("url"),
+               "applied_on": time.strftime("%Y-%m-%d"),
+               "next_step": "Submit it on the job page, then follow up in 7 days" if act.get("url") else "Follow up in 7 days if no reply"}
         s.applications.append(app)
         act["status"] = "approved"
     else:
@@ -486,9 +573,9 @@ TOOL_SPECS = [
      _obj({"target_role": {"type": "string"}, "preferred_locations": {"type": "array", "items": {"type": "string"}},
            "years_experience": {"type": "number"}, "expected_salary_lpa": {"type": "number"}, "current_salary_lpa": {"type": "number"},
            "notice_period": {"type": "string"}, "notes": {"type": "string"}}, [])),
-    ("search_jobs", "Search the job board. Results are ranked by fit with the user's CV skills. Only jobs returned here exist.",
-     _obj({"query": {"type": "string", "description": "role or skills, e.g. 'python backend'"}, "location": {"type": "string", "description": "city or 'remote'"},
-           "remote_only": {"type": "boolean"}, "limit": {"type": "integer"}}, [])),
+    ("search_jobs", "Search open jobs. Results are ranked by fit with the query, the user's experience and CV skills. Only jobs returned here exist. Use page=2, 3... when the user asks for more.",
+     _obj({"query": {"type": "string", "description": "role, skills or company, e.g. 'python backend' or 'marketing Paytm'"}, "location": {"type": "string", "description": "city or 'remote'"},
+           "remote_only": {"type": "boolean"}, "limit": {"type": "integer"}, "page": {"type": "integer"}}, [])),
     ("match_cv_to_job", "Score the CV against one job (by job_id) or a pasted job description (jd_text). Returns per-skill evidence and missing skills.",
      _obj({"job_id": {"type": "string"}, "jd_text": {"type": "string"}}, [])),
     ("check_cv_rewrite", "REQUIRED self-check before showing any rewritten CV bullet or cover note: flags numbers/skills not present in the original or CV.",
@@ -530,3 +617,6 @@ def anthropic_tools() -> List[Dict[str, Any]]:
 
 def openai_tools() -> List[Dict[str, Any]]:
     return [{"type": "function", "function": {"name": n, "description": d, "parameters": sch}} for n, d, sch in TOOL_SPECS]
+
+
+livejobs.start(find_skills, JOBS_BY_ID)

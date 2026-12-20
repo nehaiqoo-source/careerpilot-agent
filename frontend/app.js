@@ -53,6 +53,7 @@ async function loadStatus() {
   tr.title = st.tracing.reason || "";
   const ev = $("#b-eval");
   ev.textContent = st.evals.engine === "off" ? "Future AGI scores are off" : `Future AGI scores (${st.evals.engine})`;
+  if (st.live?.count) $("#foot").textContent = `Asha is an AI. ${st.live.count} real jobs from ${st.live.companies} companies. The salary figures are demo data.`;
   ev.className = "badge " + (st.evals.engine === "off" ? "off" : "on");
 }
 
@@ -324,7 +325,8 @@ function renderApproval(bubble, a) {
       Asha.stop();
       if (approve) Asha.hold("happy", 4000, "Added to your tracker"); else Asha.hold("idle", 3000, "Okay, I won't use it");
       if (approve) window.AshaLive?.answered({ replyMeta: { approved: true } }); // asha-live
-      node.querySelector(".approval-actions").innerHTML = approve ? '<span class="stamp">Approved</span><span class="muted">It is in your tracker now.</span>' : '<span class="muted">Rejected. Nothing was sent.</span>';
+      node.querySelector(".approval-actions").innerHTML = approve ? `<span class="stamp">Approved</span>${a.url ? `<button class="btn copy" type="button">Copy the note</button>${Cards.jobLink(a.url, "Open the job page")}<span class="muted">Submit it there yourself. It is in your tracker now.</span>` : '<span class="muted">It is in your tracker now.</span>'}` : '<span class="muted">Rejected. Nothing was sent.</span>';
+      node.querySelector(".copy")?.addEventListener("click", async (e) => { await navigator.clipboard.writeText(note); e.target.textContent = "Copied"; });
     } catch (e) { alert(e.message); }
   };
   node.querySelector(".ok").addEventListener("click", () => act(true));

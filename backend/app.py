@@ -23,6 +23,7 @@ tracing.init_tracing()
 import access  # noqa: E402
 import agent  # noqa: E402
 import guard  # noqa: E402
+import livejobs  # noqa: E402
 import tools as T  # noqa: E402
 from memory import DATA_DIR, get_session, reset_session  # noqa: E402
 
@@ -59,7 +60,8 @@ def _shutdown() -> None:
 def status():
     return {"llm": agent.provider_info(), "tracing": tracing.STATUS,
             "evals": {"engine": guard.eval_engine()},
-            "live_jobs": os.getenv("LIVE_JOBS", "0") == "1", "jobs_in_board": len(T.JOBS)}
+            "live_jobs": livejobs.enabled(), "jobs_in_board": len(T.JOBS),
+            "live": livejobs.STATUS}
 
 
 @app.get("/api/session")

@@ -37,7 +37,7 @@ const Cards = (() => {
     const j = r.job || {};
     const row = (t, list, cls) => list.length ? `<div class="skills ${cls}"><span>${t}</span>${list.map((s) => `<i>${skill(s.skill)}</i>`).join("")}</div>` : "";
     return `<section class="rc"><div class="rc-top">${ring(r.match_score, 100, `Match score ${r.match_score} out of 100`)}
-      <div><h3>${h(j.title || "This job")}</h3><p>${[j.company, j.location, lpa(j.salary_lpa)].filter(Boolean).map(h).join(", ")}</p><p class="rc-id">${[j.id, r.verdict].filter(Boolean).map(h).join(", ")}</p></div></div>
+      <div><h3>${h(j.title || "This job")}</h3><p>${[j.company, j.location, lpa(j.salary_lpa)].filter(Boolean).map(h).join(", ")}</p><p class="rc-id">${[j.id, r.verdict].filter(Boolean).map(h).join(", ")}</p>${jobLink(j.url)}</div></div>
       ${row("You have", have, "have")}${row("You need", need, "need")}${row("Good to add", nice, "nice")}
       ${have.length ? `<details><summary>Where I found these in your CV</summary><dl>${have.map((s) => `<dt>${skill(s.skill)}</dt><dd>${h(String(s.evidence || "").replace(/^[-•]\s*/, ""))}</dd>`).join("")}</dl></details>` : ""}</section>`;
   }
@@ -56,11 +56,18 @@ const Cards = (() => {
       <p class="src">${h(r.source)}. Demo numbers, not a survey.</p></section>`;
   }
 
+  /* only https links from the job list, opened in a new tab */
+  function jobLink(url, text = "Open job page") {
+    return /^https:\/\//.test(url || "") ? `<a class="job-link" href="${h(url)}" target="_blank" rel="noopener noreferrer">${h(text)}</a>` : "";
+  }
+
   function jobs(r) {
     const list = r.jobs || []; if (!list.length) return "";
-    return `<section class="rc jobs">${list.map((j) => `<div class="job"><div class="job-m"><h3>${h(j.title)}</h3><p>${[j.company, j.location + (j.remote ? " (remote)" : ""), j.experience, lpa(j.salary_range_lpa)].filter(Boolean).map(h).join(", ")}</p>
-      ${j.skill_fit_pct == null ? "" : `<div class="fit"><span style="width:${h(j.skill_fit_pct)}%"></span></div><p class="rc-id">${h(j.id)}, ${h((j.cv_skill_overlap || []).length)} of ${h((j.required_skills || []).length)} skills in your CV</p>`}</div>
-      ${ask("Check match", `How well do I match ${j.id}? What am I missing?`)}</div>`).join("")}<p class="src">Demo job board. The companies are made up.</p></section>`;
+    return `<section class="rc jobs">${list.map((j) => `<div class="job"><div class="job-m"><h3>${h(j.title)}</h3><p>${[j.company, j.location + (j.remote ? " (remote)" : ""), j.experience, lpa(j.salary_range_lpa), j.live && j.salary_text !== "not listed by the company" && j.salary_text].filter(Boolean).map(h).join(", ")}</p>
+      ${j.live ? `<p class="rc-id">${h(j.id)}${j.posted ? `, posted ${h(j.posted)}` : ""}, ${h(j.source)}</p>` : ""}${j.skill_fit_pct == null ? "" : `<div class="fit"><span style="width:${h(j.skill_fit_pct)}%"></span></div><p class="rc-id">${j.live ? "" : `${h(j.id)}, `}${h((j.cv_skill_overlap || []).length)} of ${h((j.required_skills || []).length)} skills in your CV</p>`}</div>
+      <div class="job-a">${ask("Check match", `How well do I match ${j.id}? What am I missing?`)}${jobLink(j.url)}</div></div>`).join("")}${list[0].live
+      ? `<p class="src">Real openings. ${h(r.total_found)} found${r.list_updated ? `, list updated ${h(r.list_updated)}` : ""}.</p>${r.total_found > r.page * list.length && list.length >= 5 ? ask("Show more jobs", "Show me more of these jobs") : ""}`
+      : `<p class="src">Demo job board. The companies are made up.</p>`}</section>`;
   }
 
   function cv(r) {
@@ -88,5 +95,5 @@ const Cards = (() => {
     (main.length ? main : found).forEach((r) => pick.set(r.name + (r.result.job?.id || ""), r));
     return [...pick.values()].slice(-2).map((r) => DRAW[r.name](r.result)).join("");
   }
-  return { render };
+  return { render, jobLink };
 })();

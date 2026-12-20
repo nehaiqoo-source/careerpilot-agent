@@ -141,7 +141,7 @@ Eval engine (`FI_EVAL_ENGINE`): `auto` uses Future AGI hosted evals (Turing) whe
 ## Project layout
 
 ```
-backend/   app.py (API) · agent.py (loop) · tools.py · guard.py · memory.py · tracing.py
+backend/   app.py (API) · agent.py (loop) · tools.py · livejobs.py (real openings) · guard.py · memory.py · tracing.py
 backend/data/  jobs.json · salaries.json · interview_bank.json · sample_cv.txt
 frontend/  index.html · avatar.js (Asha) · asha-live.js (her reactions) · ui.js (cards) · voice.js · app.js · styles.css   (no build step)
 evals/     test_set.json · run_evals.py · reactions.test.cjs · voice.test.cjs · results/
@@ -150,7 +150,7 @@ docs/      DEMO_SCRIPT.md
 
 ## Data honesty
 
-- `jobs.json` uses **fictional companies** as a demo job board. Set `LIVE_JOBS=1` to also pull real remote jobs from the public Remotive API.
+- `jobs.json` uses **fictional companies** as a demo job board. Set `LIVE_JOBS=1` to search real openings in India instead. They come from public job APIs that need no key: Greenhouse, Lever and Ashby (companies publish their own openings there) and the Himalayas job site. The list refreshes every 6 hours, each job links to its original page, and the user submits the application there. The live demo runs this way; the evals use the demo board so their results can be repeated.
 - `salaries.json` is an **illustrative benchmark**, not survey data. The agent always shows this label. Replace it with a real dataset before production use.
 - `sample_cv.txt` is a fictional person.
 
@@ -166,7 +166,7 @@ docs/      DEMO_SCRIPT.md
 | `FI_API_KEY`, `FI_SECRET_KEY` | – | Future AGI tracing + hosted evals |
 | `FI_PROJECT_NAME` | `careerpilot-agent` | Observe project name |
 | `FI_EVAL_ENGINE` | `auto` | `auto` / `turing` / `local` / `off` |
-| `LIVE_JOBS` | `0` | `1` adds live Remotive remote jobs |
+| `LIVE_JOBS` | `0` | `1` searches real openings in India from public job APIs |
 | `PORT` | `8000` | server port |
 | `APP_PASSWORD` | empty | asks visitors for this password; empty means no login |
 | `CHAT_PER_HOUR` | empty | messages per IP address per hour; empty means no limit |

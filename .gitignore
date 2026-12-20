@@ -9,7 +9,7 @@ backend/data/sessions/
 .claude/
 # only the latest report and one full run are kept in the repo
 evals/results/run-*.json
-!evals/results/run-20261220-133838.json
+!evals/results/run-20261220-201142.json
 # demo videos stay on this machine; the submission links to the final one
 video/*.mp4
 # written by deploy/setup.sh on the server

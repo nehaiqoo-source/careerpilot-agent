@@ -295,3 +295,6 @@ summary { cursor: pointer; }
 /* short screens and open keyboards: the chat gets the room */
 @media (max-width: 820px) and (max-height: 560px) { .asha { height: 52px; } .asha-stage, .asha-line, .asha-actions { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .typing::after { content: "..."; } }
+.job-a { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; }
+.job-link { display: inline-block; padding: 6px 0; color: var(--plum); font-weight: 500; text-underline-offset: 3px; }
+@media (max-width: 820px) { .job-a { flex-direction: row; gap: 18px; } }
