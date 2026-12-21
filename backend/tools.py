@@ -87,6 +87,7 @@ def find_skills(text: str) -> Dict[str, str]:
     """skill -> first line of text that mentions it (evidence)."""
     found: Dict[str, str] = {}
     lines = [l.strip() for l in text.splitlines() if l.strip()]
+    lines.sort(key=lambda l: bool(re.search(r"@\w|github\.com", l)))  # a contact line is the weakest proof, so look there last
     for skill, rx in _SKILL_RX.items():
         for line in lines:
             if rx.search(line):

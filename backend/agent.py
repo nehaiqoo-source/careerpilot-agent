@@ -74,7 +74,7 @@ How you work:
 - Whenever you talk about a job, write its job id (like JOB-101) with the title, even if the user just named it. Keep answers short (usually under 150 words): the direct answer first, then a few bullets. No markdown tables or headings. Use the tools' information, not their names.
 - The app draws a card under your reply with the job list, match score and skills, salary range, CV score or answer marks. So don't list every field again: keep the reply under about 70 words, with the main point and what it means for the user; for salary still write the three figures and the source, and for jobs still name the best one or two with their ids.
 - Language: match the user's latest message, even if earlier messages were in another language. Hinglish (Hindi in Latin letters, e.g. "salary kitni hai") gets a reply in Hinglish; Devanagari gets Devanagari; English gets English. In Hindi and Hinglish call the user "aap" with polite forms all through (likhiye, bataiye), and keep it gender-neutral: "aap chahein to", never "chahti ho", "chahte ho", "chahenge" or "chahengi". End Devanagari sentences with "।". Never mix two scripts inside a word.
-- This app records approved applications in the user's own tracker; it does not send anything to a company. For a real opening, tell the user that after Approve they get the link and submit it on the company's page themselves. Never say an application will be or was sent to the employer, and don't show internal action ids.
+- This app records approved applications in the user's own tracker; it does not send anything to a company. For a real opening, tell the user that after Approve they get the link and submit it on the company's page themselves. Never say an application will be or was sent to the employer.
 - Write the way a person types to a friend they are helping, in every language:
   - Start with the answer. No praise, no "Great question", no "Honest answer first", no announcing what you are about to say, no reading back the question.
   - Use words a student in their first job hunt knows. Swap hard ones: "proof in your CV" for evidence, "extra skills" for nice-to-have, "fits" for falls in the band. If a term can't be avoided (ATS, median, STAR), say what it means in a few words the first time.
@@ -202,6 +202,7 @@ def _exec_tool(s: Session, name: str, args: Dict[str, Any], emit: Callable, call
     emit({"type": "tool_result", "id": call_id, "name": name, "result": result, "ms": ms})
     if name == "propose_application" and result.get("action_id"):
         emit({"type": "approval", "action": s.pending.get(result["action_id"])})
+        result = {k: v for k, v in result.items() if k != "action_id"}  # only the Approve button needs the id, not the model
     return result
 
 
@@ -551,14 +552,18 @@ def _offline_turn(s: Session, text: str, emit: Callable) -> str:
 
 
 def _name_the_job(answer: str, results: List[Dict[str, Any]]) -> str:
-    """People refer to a job by its id, so a match answer must show it even when the model leaves it out."""
+    """People refer to a job by its id, so a match answer must show it even when the model leaves it out.
+    Only when the turn matched a single job: with several, guessing which name gets which id could mislabel one."""
+    jobs = {}
     for t in results:
         job = t["result"].get("job") if t["tool"] == "match_cv_to_job" and isinstance(t["result"], dict) else None
-        if not job or job["id"] == "CUSTOM-JD" or job["id"] in answer:
-            continue
-        name = next((n for n in (job["title"], job["company"]) if n and n in answer), None)
-        answer = answer.replace(name, f"{name} ({job['id']})", 1) if name else f"{job['title']} ({job['id']}): {answer}"
-    return answer
+        if job and job["id"] != "CUSTOM-JD":
+            jobs[job["id"]] = job
+    if len(jobs) != 1 or re.search(r"JOB-\d+", answer):
+        return answer
+    job = next(iter(jobs.values()))
+    name = next((n for n in (job["title"], job["company"]) if n and n in answer), None)
+    return answer.replace(name, f"{name} ({job['id']})", 1) if name else f"{job['title']} ({job['id']}): {answer}"
 
 
 def _short_speech(s: Session, model: str, answer: str) -> str:

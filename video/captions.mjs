@@ -1,6 +1,6 @@
 /* Draws the frame around the app recording and one caption per scene, as transparent PNGs. node captions.mjs outdir captions.json */
 import { spawn } from "node:child_process"; import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
-const [out, file] = process.argv.slice(2), caps = JSON.parse(readFileSync(file)); mkdirSync(out, { recursive: true });
+const [out, file] = process.argv.slice(2), caps = Object.values(JSON.parse(readFileSync(file))); mkdirSync(out, { recursive: true });
 const dir = mkdtempSync(join(tmpdir(), "caps-")), p = spawn(process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "--force-color-profile=srgb", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
 const url = await new Promise((ok) => { let s = ""; p.stderr.on("data", (d) => { s += d; const m = s.match(/ws:\/\/\S+/); if (m) ok(m[0]); }); });
 const ws = new WebSocket(url); await new Promise((r) => ws.onopen = r); let id = 0, sessionId; const wait = new Map(); ws.onmessage = (e) => { const m = JSON.parse(e.data); wait.get(m.id)?.(m.result); };

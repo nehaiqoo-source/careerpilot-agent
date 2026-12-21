@@ -1,30 +1,7 @@
 /* Draws any frame of the film from its time in seconds. Cuts: 0, 4.5, 8.5, 12, 14.5, 17, end 20. */
 const END = 20, CUT = [0, 4.5, 8.5, 12, 14.5, 17, END];
-const $ = (id) => document.getElementById(id);
-const clamp = (x) => Math.max(0, Math.min(1, x));
-const at = (t, a, d) => clamp((t - a) / d);
-const out = (x) => 1 - (1 - x) ** 4;
-const inn = (x) => x ** 3;
-const both = (x) => x < .5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2;
-const pop = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;
-const put = (n, css) => Object.assign(n.style, css);
-const rise = (n, t, a, dy = 40, d = .4) => { const e = out(at(t, a, d)); put(n, { opacity: at(t, a, .16), transform: `translateY(${dy * (1 - e)}px)` }); };
-
-/* flowers */
-const bloom = (tones) => tones.map((c, k) => `<g fill="${c}" transform="rotate(${k * 18}) scale(${1 - k * .24})">${[...Array(10)].map((_, i) => `<ellipse cy="-62" rx="24" ry="38" transform="rotate(${i * 36})"/>`).join("")}<circle r="62"/></g>`).join("");
 $("bg2").innerHTML = $("bg6").innerHTML = bloom(["#ffc861", "#ffd27d", "#ffda8e"]);
 
-/* Asha, posed by time */
-function girl(n, t, state) {
-  n.dataset.state = state;
-  const q = (s) => n.querySelector(s), s = Math.sin;
-  n.querySelectorAll(".a-upper").forEach((u) => u.style.transform = `translateY(${2 * s(t * 1.75)}px)`);
-  put(q(".a-hairback"), { transform: `rotate(${.9 * s(t * 1.3)}deg)` });
-  put(q(".a-head"), { transform: `rotate(${1.6 * s(t * 2.8)}deg)` });
-  put(q(".wave"), { transform: `rotate(${5 * s(t * 5.5)}deg)` });
-  put(q(".m-talk"), { transform: `scaleY(${.45 + .55 * Math.abs(s(t * 10.5))})` });
-  const b = Math.abs((t % 2.3) - 1.4); put(q(".e-open"), { transform: `scaleY(${b < .07 ? .12 + b * 12 : 1})` });
-}
 $("g2").innerHTML = $("g6").innerHTML = ASHA_FULL;
 
 /* scene 1 words */
@@ -37,11 +14,11 @@ $("c3").innerHTML = card("match_cv_to_job", DATA.match);
 $("c4").innerHTML = card("salary_benchmark", DATA.salary);
 $("c3").querySelector("details").remove();
 $("c4").querySelector(".src").remove();
-$("c5").innerHTML = `<div class="approval" style="margin:0"><h3 class="approval-h">Ready to apply?</h3><div class="approval-job">Backend Engineer (Python) (JOB-101), Nimbus Fintech</div>
+$("c5").innerHTML = `<div class="approval" style="margin:0"><h3 class="approval-h">Ready to apply?</h3><div class="approval-job">Senior Python Developer (JOB-766279), attify</div>
   <label>Cover note, edit it as you like<textarea rows="4">I have 4 years of backend work in Python and Django. At CartNest I built order and refund APIs that serve 40,000 orders a day, and cut checkout latency from 900 ms to 350 ms.</textarea></label>
   <div class="approval-actions" style="min-height:52px"><button class="btn ok" type="button">Approve</button><button class="btn quiet no" type="button">Reject</button><span class="muted">Nothing has been sent.</span><span class="stamp" style="position:absolute;left:22px">Approved</span></div></div>`;
 const S = { c3: 1.85, c4: 1.62, c5: 1.75 };
-const docker = [...$("c3").querySelectorAll("i")].find((i) => i.textContent === "Docker");
+const proof = [...$("c3").querySelectorAll("i")].find((i) => i.textContent === "Django");
 const arc = $("c3").querySelector(".arc"), num = $("c3").querySelector(".ring b"), score = DATA.match.match_score;
 const G = {};
 
@@ -51,7 +28,7 @@ function measure() {
   const mid = (n) => { const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, b: r.bottom, t: r.top }; };
   for (const [p, c] of [["pl3", "c3"], ["pl4", "c4"]]) put($(p), { left: `${(1920 - $(p).offsetWidth) / 2}px`, top: `${Math.min(960, $(c).getBoundingClientRect().bottom + 70)}px`, transform: "none" });
   G.fake = mid($("fake")); G.b2 = mid($("b2")); G.ok = mid($("c5").querySelector(".ok"));
-  const a = mid(docker), b = mid($("pl3").querySelector("b"));
+  const a = mid(proof), b = mid($("pl3").querySelector("b"));
   $("wirep").setAttribute("d", `M${a.x} ${a.b + 4}C${a.x} ${a.b + 90} ${b.x} ${b.t - 90} ${b.x} ${b.t - 8}`);
 }
 
@@ -90,7 +67,7 @@ const DRAW = [
     put($("c3"), { opacity: at(u, .05, .12), transform: `translateY(${110 * (1 - out(at(u, .05, .5)))}px) scale(${S.c3})` });
     const k = both(at(u, .3, .8)); put(arc, { strokeDasharray: `${score * k} 200` }); num.textContent = Math.round(score * k);
     $("c3").querySelectorAll(".skills i").forEach((i, n) => put(i, { opacity: at(u, .5 + n * .07, .1), transform: `scale(${pop(at(u, .5 + n * .07, .3))})`, display: "inline-block" }));
-    const hot = at(u, 1.35, .15); put(docker, { background: hot ? "#0f716b" : "", color: hot ? "#fff" : "" });
+    const hot = at(u, 1.35, .15); put(proof, { background: hot ? "#0f716b" : "", color: hot ? "#fff" : "" });
     put($("wirep"), { strokeDasharray: `${100 * both(at(u, 1.4, .4))} 200`, opacity: u > 1.4 ? 1 : 0 });
     rise($("pl3"), u, 1.65, 20);
   },

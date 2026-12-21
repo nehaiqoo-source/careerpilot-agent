@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>CareerPilot ending</title>
+<!-- 22 s at 60 fps, drawn the same way as film.html: the Future AGI part (0 to 14), then the closing. -->
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&f[]=ranade@400,500,700&display=block" />
+<link rel="stylesheet" href="../frontend/styles.css" />
+<style>
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #f8f4fc; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .shot { position: absolute; inset: 0; visibility: hidden; overflow: hidden; }
+  .abs { position: absolute; }
+  .flower { left: 0; top: 0; width: 200px; height: 200px; margin: -100px 0 0 -100px; overflow: visible; }
+  .girl { width: 600px; height: 1287px; }
+  .girl .asha-svg { width: 100%; height: 100%; }
+  .line { left: 120px; top: 92px; font: 600 70px/1.1 var(--display); letter-spacing: -.015em; white-space: nowrap; }
+  h2 { margin: 0; font: 600 40px/1.2 var(--display); letter-spacing: -.01em; }
+  .q { font: 500 30px/1.35 var(--body); color: var(--soft); }
+  .est { position: absolute; left: 190px; width: 780px; }
+  .est b { display: block; font: 700 34px/1.2 var(--body); }
+  .est span { font: 500 28px/1.35 var(--body); color: var(--soft); }
+  .dot { position: absolute; left: 124px; width: 34px; height: 34px; border-radius: 50%; background: #0f716b; }
+  .case { position: absolute; width: 92px; height: 92px; border-radius: 50%; background: #0f716b; display: grid; place-items: center; }
+  .case svg { width: 46px; fill: none; stroke: #fff; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+  .case.trick { background: #ffb52e; } .case.trick svg { stroke: #2b1830; }
+  .key { position: absolute; white-space: nowrap; font: 500 29px/1.4 var(--body); display: flex; align-items: center; gap: 16px; }
+  .key i { width: 28px; height: 28px; border-radius: 50%; background: #ffb52e; }
+  .res { position: absolute; left: 1060px; width: 740px; display: flex; justify-content: space-between; font: 500 34px/1.3 var(--body); border-top: 3px solid #e3d8ea; padding-top: 18px; }
+  .res b { white-space: nowrap; font: 600 40px/1.1 var(--display); }
+  .foot2 { left: 120px; top: 958px; font: 500 38px/1.3 var(--body); white-space: nowrap; }
+  .foot2 b { color: #0a5450; background: #d9f0ec; border-radius: 10px; padding: 2px 12px; font-weight: 500; }
+  .name { font: 600 160px/1 var(--display); letter-spacing: -.03em; white-space: nowrap; }
+  .tag { font: 500 41px/1.3 var(--body); white-space: nowrap; }
+  .link { padding: 22px 38px; border-radius: 999px; background: #4d2560; color: #fff; font: 600 46px/1.2 var(--display); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="shot" id="s1">
+  <div class="abs line" id="l1">Future AGI traces and scores every answer.</div>
+  <div class="abs" style="left:120px;top:220px;width:880px;white-space:nowrap"><h2 id="h1">One answer, step by step</h2><div class="q" id="q1" style="margin-top:10px"></div></div>
+  <svg class="abs" viewBox="0 0 1920 1080" style="inset:0;width:1920px;height:1080px;fill:none;stroke:#0f716b;stroke-width:6;stroke-linecap:round"><path id="rail" pathLength="100"/></svg>
+  <div id="steps"></div>
+  <div class="abs" style="left:1060px;top:220px"><h2 id="h2">21 test cases, 21 passed</h2></div>
+  <div id="cases"></div>
+  <div class="key" id="key" style="left:1060px;top:664px"><i></i>Trick questions that push her to invent</div>
+  <div class="res" id="r1" style="top:738px"><span>Passed the fact check</span><b>21 of 21</b></div>
+  <div class="res" id="r2" style="top:826px"><span>Average Future AGI score</span><b>0.95 of 1</b></div>
+  <div class="abs foot2" id="f1">A claim with no source <b>fails the check</b>, and Asha writes the answer again.</div>
+</div>
+<div class="shot" id="s2" style="background:#ffb52e">
+  <svg class="abs flower" id="bg2" viewBox="-100 -100 200 200"></svg>
+  <div class="abs girl asha" id="g2" data-state="happy" style="background:none;border:0;padding:0;overflow:visible;display:block"></div>
+  <div class="abs name" id="n2" style="left:790px;top:300px">CareerPilot</div>
+  <div class="abs tag" id="t2" style="left:797px;top:482px">Your CV, jobs, interviews and salary in one chat</div>
+  <div class="abs link" id="k2" style="left:790px;top:600px">careerpilot-asha.vercel.app</div>
+  <div class="abs tag" id="y2" style="left:797px;top:748px;font-size:36px">Try it with the sample CV. Thank you for watching.</div>
+</div>
+<svg class="abs flower" id="wipe" viewBox="-100 -100 200 200" style="visibility:hidden"></svg>
+<!-- avatar.js starts itself, so give it the few elements it looks for -->
+<div style="display:none"><div id="asha"><div class="asha-line"></div></div><svg class="bloom"></svg><button id="voice"></button></div>
+<script src="../frontend/ui.js"></script>
+<script src="../frontend/avatar.js"></script>
+<script src="kit.js"></script>
+<script src="end.js"></script>
+</body>
+</html>

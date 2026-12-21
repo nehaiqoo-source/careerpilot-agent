@@ -1,7 +1,8 @@
 /* Renders the film with headless Chrome. Stills: node render.mjs still 1.5 6 ...   Whole film: node render.mjs film
+   The ending: PAGE=end.html SECONDS=22 node render.mjs film
    Output goes to $OUT (default ./out). */
 import { spawn } from "node:child_process"; import { mkdirSync, writeFileSync, mkdtempSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { pathToFileURL } from "node:url";
-const FPS = 60, SECONDS = 20, OUT = process.env.OUT || "out", JOBS = 4; mkdirSync(OUT, { recursive: true });
+const FPS = 60, SECONDS = +(process.env.SECONDS || 20), PAGE = process.env.PAGE || "film.html", OUT = process.env.OUT || "out", JOBS = 4; mkdirSync(OUT, { recursive: true });
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 async function browser() {
   const dir = mkdtempSync(join(tmpdir(), "film-"));
@@ -15,7 +16,7 @@ async function browser() {
   sessionId = (await cmd("Target.attachToTarget", { targetId, flatten: true })).sessionId;
   await cmd("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
   const run = async (x) => { const r = await cmd("Runtime.evaluate", { expression: x, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
-  await cmd("Page.enable"); await cmd("Page.navigate", { url: pathToFileURL(new URL("film.html", import.meta.url).pathname.replaceAll("%20", " ")).href });
+  await cmd("Page.enable"); await cmd("Page.navigate", { url: pathToFileURL(new URL(PAGE, import.meta.url).pathname.replaceAll("%20", " ")).href });
   for (let i = 0; i < 100 && !(await run("!!window.ready && document.readyState === 'complete'")); i++) await new Promise((r) => setTimeout(r, 100));
   if (!(await run("ready"))) throw new Error("The fonts did not load. Check the internet connection.");
   const shot = async (t) => { await run(`seek(${t})`); return Buffer.from((await cmd("Page.captureScreenshot", { format: "jpeg", quality: 96, optimizeForSpeed: true })).data, "base64"); };

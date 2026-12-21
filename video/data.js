@@ -1,18 +1,17 @@
 /* Real tool results for the sample CV, used by the film */
 const DATA = {
  "match": {
-  "call_it": "Backend Engineer (Python) (JOB-101)",
+  "call_it": "Senior Python Developer (JOB-766279)",
   "job": {
-   "id": "JOB-101",
-   "title": "Backend Engineer (Python)",
-   "company": "Nimbus Fintech",
-   "location": "Bengaluru",
-   "salary_lpa": [
-    14,
-    22
-   ]
+   "id": "JOB-766279",
+   "title": "Senior Python Developer",
+   "company": "attify",
+   "location": "India",
+   "salary_lpa": null,
+   "url": "https://himalayas.app/companies/attify/jobs/senior-python-developer"
   },
-  "match_score": 90,
+  "source": "Himalayas job site",
+  "match_score": 85,
   "verdict": "strong match",
   "required_skills": [
    {
@@ -26,42 +25,21 @@ const DATA = {
     "evidence": "Backend developer with 4 years of experience building REST APIs in Python and Django for e-commerce and payments."
    },
    {
-    "skill": "postgresql",
+    "skill": "linux",
     "in_cv": true,
-    "evidence": "- Reduced checkout API latency from 900 ms to 350 ms by adding Redis caching and query indexes in PostgreSQL."
+    "evidence": "Python, Django, Django REST Framework, PostgreSQL, Redis, Docker, Git, GitHub Actions, Linux, basic React, SQL"
    },
    {
-    "skill": "rest api",
-    "in_cv": true,
-    "evidence": "Backend developer with 4 years of experience building REST APIs in Python and Django for e-commerce and payments."
-   },
-   {
-    "skill": "docker",
+    "skill": "git",
     "in_cv": true,
     "evidence": "- Containerised 6 services with Docker and set up GitHub Actions CI."
    }
   ],
-  "nice_to_have": [
-   {
-    "skill": "aws",
-    "in_cv": false,
-    "evidence": null
-   },
-   {
-    "skill": "redis",
-    "in_cv": true,
-    "evidence": "- Reduced checkout API latency from 900 ms to 350 ms by adding Redis caching and query indexes in PostgreSQL."
-   },
-   {
-    "skill": "celery",
-    "in_cv": false,
-    "evidence": null
-   }
-  ],
+  "nice_to_have": [],
   "missing_required": [],
   "experience": {
    "cv_years": 4.0,
-   "note": "4.0 yrs meets 2-5 yrs"
+   "note": "4.0 yrs meets 1+ yrs"
   },
   "formula": "70% required skills + 15% nice-to-have + 15% experience fit",
   "fairness": "Scored only on skills and experience evidence. Name, age, gender, college name and photo are ignored."
