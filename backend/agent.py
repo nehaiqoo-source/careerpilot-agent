@@ -17,6 +17,8 @@ import threading
 import time
 from typing import Any, Callable, Dict, Iterator, List, Optional
 
+import httpx
+
 import guard
 import tools as T
 import tracing
@@ -259,7 +261,9 @@ def _openai_loop(s: Session, model: str, emit: Callable) -> str:
     from openai import OpenAI
 
     opencode = provider_info()["provider"] == "opencode"
-    client = OpenAI(base_url=f"{_opencode_base()}/openai/v1", api_key=_opencode_key(), default_headers=_opencode_headers(s)) if opencode else OpenAI(base_url=os.getenv("OPENAI_BASE_URL") or None)
+    # a call that hangs is cut after 35 s and tried once more, inside the ~78 s Vercel allows a reply, so nobody waits on a stuck answer
+    limits = dict(timeout=httpx.Timeout(35, connect=8), max_retries=1)
+    client = OpenAI(base_url=f"{_opencode_base()}/openai/v1", api_key=_opencode_key(), default_headers=_opencode_headers(s), **limits) if opencode else OpenAI(base_url=os.getenv("OPENAI_BASE_URL") or None, **limits)
     extra: Dict[str, Any] = {} if opencode else {"temperature": 0.2}  # some gateway models reject temperature
     final_text = ""
     for step in range(1, MAX_STEPS + 1):
